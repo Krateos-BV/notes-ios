@@ -9,6 +9,11 @@
 # TestFlight. Same reasoning as XNT-198 on talk-desktop. Promotion from TestFlight
 # to App Review stays manual in App Store Connect.
 #
+# XEN-393: runs on the self-hosted Mac Mini with Xcode 27.2 (April 2027 iOS 27 SDK
+# requirement, and no billed hosted macOS). Never use the bare `xcode-27` label, it
+# resolves to a paid GitHub-hosted runner. The machine persists between jobs, so
+# everything this job changes on it is undone in the cleanup step.
+#
 # Signing is manual end to end (XNT-213, XNT-251 findings) -- neither Archive nor
 # Export ever asks Apple for anything via Cloud Managed Signing. ExportOptions.plist's
 # signingCertificate/provisioningProfiles keys only apply under signingStyle=manual
@@ -71,11 +76,13 @@ env:
   SCHEME: iOCNotes
   BRAND_NAME: Xenia Notes
   KEYCHAIN_NAME: xenia-release.keychain-db
+  XCODE_APP: /Applications/Xcode_27.2.app
 
 jobs:
   release:
     name: Archive, export and upload
-    runs-on: macos-15
+    runs-on: [self-hosted, macOS, ARM64]
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -101,13 +108,17 @@ jobs:
           done
           exit $missing
 
-      - name: Select latest installed Xcode
+      # Pinned, not "newest installed": a release must not move to a new Xcode
+      # just because one appeared on the Mac. DEVELOPER_DIR instead of sudo
+      # xcode-select: no root needed, and the Mac's own selection stays untouched.
+      - name: Select Xcode
         run: |
-          LATEST=$(ls -d /Applications/Xcode_*.app 2>/dev/null | sort -V | tail -1)
-          LATEST=${LATEST:-/Applications/Xcode.app}
-          echo "Selecting $LATEST"
-          sudo xcode-select --switch "$LATEST"
-          xcodebuild -version
+          if [ ! -d "$XCODE_APP" ]; then
+            echo "::error::$XCODE_APP is not installed on this runner"
+            exit 1
+          fi
+          echo "DEVELOPER_DIR=$XCODE_APP/Contents/Developer" >> "$GITHUB_ENV"
+          DEVELOPER_DIR="$XCODE_APP/Contents/Developer" xcodebuild -version
 
       - name: Tag matches MARKETING_VERSION
         if: github.ref_type == 'tag'
@@ -138,6 +149,10 @@ jobs:
 
           echo "$APPLE_DIST_CERT_P12" | base64 --decode > "$CERT_PATH"
 
+          # `security list-keychain -s` changes the runner user's search list for
+          # real, so save it here and restore it in the cleanup step.
+          security list-keychains -d user | sed -E 's/^[[:space:]]*"(.*)"$/\1/' > "$RUNNER_TEMP/original-keychain-list.txt"
+
           security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
@@ -149,7 +164,9 @@ jobs:
             -f pkcs12 \
             -k "$KEYCHAIN_PATH"
 
-          security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychains -d user | sed 's/"//g')
+          # Only the temporary keychain: a persistent Mac can hold other "Apple
+          # Distribution" identities, which makes codesign pick unpredictably.
+          security list-keychain -d user -s "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN_PATH"
 
           rm -f "$CERT_PATH"
@@ -182,9 +199,11 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
         run: |
-          key_dir="$HOME/private_keys"
+          key_dir="$RUNNER_TEMP/private_keys"
           mkdir -p "$key_dir"
-          printf '%s\n' "$ASC_KEY_P8" > "$key_dir/AuthKey_$ASC_KEY_ID.p8"
+          key_path="$key_dir/AuthKey_$ASC_KEY_ID.p8"
+          (umask 077 && printf '%s\n' "$ASC_KEY_P8" > "$key_path")
+          echo "ASC_KEY_PATH=$key_path" >> "$GITHUB_ENV"
 
       - name: Archive
         env:
@@ -196,6 +215,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=iOS' \
             -archivePath "$RUNNER_TEMP/XeniaNotes.xcarchive" \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
             -skipPackagePluginValidation \
             DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
             OTHER_CODE_SIGN_FLAGS="--keychain $KEYCHAIN_PATH"
@@ -277,6 +297,9 @@ jobs:
           ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
         run: |
+          # altool only looks for the key by name in fixed folders.
+          mkdir -p "$HOME/private_keys"
+          cp "$ASC_KEY_PATH" "$HOME/private_keys/"
           xcrun altool --upload-app --type ios --file "$IPA_PATH" \
             --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
 
@@ -284,4 +307,15 @@ jobs:
         if: always()
         run: |
           security delete-keychain "$KEYCHAIN_PATH" || true
-          rm -rf "$HOME/private_keys" || true
+          # Only this job's key file. ~/private_keys may hold other keys on this
+          # persistent Mac, so never remove the folder.
+          if [ -n "${ASC_KEY_PATH:-}" ]; then
+            rm -f "$ASC_KEY_PATH" "$HOME/private_keys/$(basename "$ASC_KEY_PATH")" || true
+          fi
+
+          ORIGINAL_LIST="$RUNNER_TEMP/original-keychain-list.txt"
+          if [ -f "$ORIGINAL_LIST" ]; then
+            while IFS= read -r kc; do
+              [ -n "$kc" ] && [ -f "$kc" ] && printf '%s\0' "$kc"
+            done < "$ORIGINAL_LIST" | xargs -0 security list-keychain -d user -s || true
+          fi
