@@ -12,7 +12,7 @@ Runs every two hours. Tells Vasilis when, and only when, he has to act:
       no-ci             no check ran at all an hour after the PR opened
       ready-for-review  every check passed: review and merge are his
   * flags CI that has silently stopped:
-      a job queued longer than QUEUED_MAX_MIN (the single xcode-27 Mac Mini is
+      a job queued longer than QUEUED_MAX_MIN (the self-hosted Mac Mini is
       off, locked or busy), a job running longer than RUNNING_MAX_MIN (a stalled
       step), the release workflow disabled (GitHub turns off schedules after 60
       days without activity in a public repo), or no successful release run in
@@ -98,11 +98,11 @@ def job_alarms(jobs, now, queued_max, running_max):
         name = f"[{job.get('workflow_name') or 'job'} / {job['name']}]({job['html_url']})"
         if job["status"] in ("queued", "waiting", "pending") and minutes_since(job["created_at"], now) > queued_max:
             mins = int(minutes_since(job["created_at"], now))
-            hint = " Check the Mac Mini (powered, screen not locked, runner service up); do not wait." if ("xcode-27" in labels or "self-hosted" in labels) else ""
+            hint = " Check the Mac Mini (powered, screen not locked, runner service up); do not wait." if "self-hosted" in labels else ""
             out.append((f"queued:{job['id']}", f"{name} has been queued {mins} min on runner `{labels}`.{hint}"))
         elif job["status"] == "in_progress" and job.get("started_at") and minutes_since(job["started_at"], now) > running_max:
             mins = int(minutes_since(job["started_at"], now))
-            hint = " Check the Mac Mini for a stalled step or a locked screen." if ("xcode-27" in labels or "self-hosted" in labels) else ""
+            hint = " Check the Mac Mini for a stalled step or a locked screen." if "self-hosted" in labels else ""
             out.append((f"running:{job['id']}", f"{name} has been running {mins} min on runner `{labels}`.{hint}"))
     return out
 
@@ -280,12 +280,17 @@ def self_test():
     expect(classify(pr, [ok, {"status": "completed", "conclusion": "skipped"}], now, 60) == "ready-for-review", "all passed is not ready")
     expect(classify(pr, [{"status": "completed", "conclusion": "cancelled"}], now, 60) == "ci-red", "cancelled is not red")
 
-    job = {"id": 1, "name": "Build", "html_url": "j", "labels": ["xcode-27"], "workflow_name": "Build"}
+    job = {"id": 1, "name": "Build", "html_url": "j", "labels": ["self-hosted", "macOS", "ARM64"], "workflow_name": "Build"}
     q = job_alarms([dict(job, status="queued", created_at="2026-11-03T09:00:00Z")], now, 120, 90)
-    expect(len(q) == 1 and "Mac Mini" in q[0][1], "a 3 h queued xcode-27 job did not alarm")
+    expect(len(q) == 1 and "Mac Mini" in q[0][1], "a 3 h queued self-hosted job did not alarm")
     expect(job_alarms([dict(job, status="queued", created_at="2026-11-03T11:00:00Z")], now, 120, 90) == [], "a 1 h queue alarmed")
     r = job_alarms([dict(job, status="in_progress", created_at="2026-11-03T09:00:00Z", started_at="2026-11-03T10:00:00Z")], now, 120, 90)
     expect(len(r) == 1 and r[0][0] == "running:1", "a 2 h running job did not alarm")
+    expect("Mac Mini" in r[0][1], "a stalled self-hosted job did not point at the Mac Mini")
+    hosted = dict(job, labels=["xcode-27"])
+    h = job_alarms([dict(hosted, status="queued", created_at="2026-11-03T09:00:00Z"),
+                    dict(hosted, id=2, status="in_progress", started_at="2026-11-03T10:00:00Z")], now, 120, 90)
+    expect(len(h) == 2 and not any("Mac Mini" in text for _, text in h), "a hosted xcode-27 job pointed at the Mac Mini")
 
     wf = {"state": "active", "created_at": "2026-10-01T00:00:00Z"}
     expect(detection_alarms(wf, {"created_at": "2026-11-03T02:00:00Z"}, now, 48) == [], "a recent success alarmed")
