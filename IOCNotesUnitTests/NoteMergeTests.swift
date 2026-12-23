@@ -36,6 +36,13 @@ final class NoteMergeTests {
         #expect(localNote()?.updateNeeded == true)
     }
 
+    @Test("Only a read-only note gives up a change rejected with 403")
+    func rejectedChangeIsKeptUnlessReadOnly() {
+        #expect(!NoteSessionManager.discardsRejectedChange(statusCode: 403, readOnly: false))
+        #expect(NoteSessionManager.discardsRejectedChange(statusCode: 403, readOnly: true))
+        #expect(!NoteSessionManager.discardsRejectedChange(statusCode: 423, readOnly: true))
+    }
+
     @Test("A server copy updates a note without local changes")
     func cleanNoteTakesServerCopy() {
         Note.update(notes: [serverNote(content: "before")])

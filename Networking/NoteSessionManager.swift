@@ -556,6 +556,14 @@ class NoteSessionManager {
         }
     }
     
+    ///
+    /// Whether a change the server rejected is given up. Only a read-only note's is: a `403` can also come
+    /// from a temporary block in front of the server, and then the edit must stay pending (XEN-213).
+    ///
+    nonisolated static func discardsRejectedChange(statusCode: Int, readOnly: Bool) -> Bool {
+        statusCode == 403 && readOnly
+    }
+
     fileprivate func updateOnServer(_ note: NoteProtocol, updateModified: Bool = true, handler: @escaping SyncHandler) {
         // Metadata-only changes (e.g. toggling favorite) keep the existing modification date so the note does
         // not jump to the top of a date-sorted list and the row is not re-sorted a second time after the sync.
@@ -591,7 +599,7 @@ class NoteSessionManager {
                                 self.add(note: dbNote, completion: nil)
                             }
                             handler(.success(nil))
-                        case 403:
+                        case 403 where NoteSessionManager.discardsRejectedChange(statusCode: 403, readOnly: local.readOnly):
                             var rejected = local
                             rejected.updateNeeded = false
                             rejected.etag = ""
