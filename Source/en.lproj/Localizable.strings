@@ -275,3 +275,12 @@
 "Are you sure you want to log out?" = "Are you sure you want to log out?";
 "Enter a name for the folder where notes should be saved on the server" = "Enter a name for the folder where notes should be saved on the server";
 "Settings" = "Settings";
+
+/* Banner above the notes list while Offline Mode is on */
+"Offline Mode is on. Notes are not syncing." = "Offline Mode is on. Notes are not syncing.";
+
+/* Message of alert shown on pull to refresh while Offline Mode is on */
+"Offline Mode is on. Turn it off in Settings to sync your notes." = "Offline Mode is on. Turn it off in Settings to sync your notes.";
+
+/* Title of alert shown on pull to refresh while Offline Mode is on */
+"Sync is off" = "Sync is off";

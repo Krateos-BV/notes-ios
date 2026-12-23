@@ -275,3 +275,12 @@
 "Are you sure you want to log out?" = "Weet je zeker dat je wilt uitloggen?";
 "Enter a name for the folder where notes should be saved on the server" = "Voer een naam in voor de map waarin notities op de server moeten worden opgeslagen";
 "Settings" = "Instellingen";
+
+/* Banner above the notes list while Offline Mode is on */
+"Offline Mode is on. Notes are not syncing." = "Offlinemodus staat aan. Notities worden niet gesynchroniseerd.";
+
+/* Message of alert shown on pull to refresh while Offline Mode is on */
+"Offline Mode is on. Turn it off in Settings to sync your notes." = "Offlinemodus staat aan. Zet deze uit bij Instellingen om je notities te synchroniseren.";
+
+/* Title of alert shown on pull to refresh while Offline Mode is on */
+"Sync is off" = "Synchronisatie staat uit";
