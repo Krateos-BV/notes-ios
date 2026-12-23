@@ -63,6 +63,10 @@ jobs:
             -skipPackagePluginValidation \
             CODE_SIGNING_ALLOWED=NO
 
+      # XEN-394: resolving or building must not rewrite the committed pins.
+      - name: Package.resolved is unchanged
+        run: git diff --exit-code -- iOCNotes.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+
       - name: Locate built .app
         run: find build/Build/Products -maxdepth 2 -type d -name "*.app"
 
