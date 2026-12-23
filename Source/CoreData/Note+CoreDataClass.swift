@@ -228,6 +228,26 @@ public class Note: NSManagedObject {
         return result
     }
 
+    ///
+    /// Server ids of the notes with local changes which have not reached the server yet.
+    ///
+    static func pendingIds() -> Set<Int64> {
+        let request: NSFetchRequest<Note> = self.fetchRequest()
+        request.predicate = NSPredicate(format: "addNeeded == YES OR updateNeeded == YES OR deleteNeeded == YES")
+        let results = (try? NotesData.mainThreadContext.fetch(request)) ?? []
+        return Set(results.map({ $0.id }).filter({ $0 > 0 }))
+    }
+
+    ///
+    /// Apply notes fetched from the server. Notes with unpushed local changes keep them until they are pushed (XEN-213).
+    ///
+    static func merge(remote notes: [NoteProtocol]) {
+        NotesData.mainThreadContext.performAndWait {
+            let pending = pendingIds()
+            update(notes: notes.filter { !pending.contains($0.id) })
+        }
+    }
+
     static func delete(note: NoteProtocol) {
         NotesData.mainThreadContext.performAndWait {
             let request: NSFetchRequest<Note> = Note.fetchRequest()
