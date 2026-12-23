@@ -86,6 +86,23 @@ final class NoteRequestInterceptor: RequestInterceptor {
 
 }
 
+///
+/// The parts of a note the user can change, to detect edits made while a request is in flight.
+///
+private struct EditableFields: Equatable {
+    let title: String
+    let content: String
+    let category: String
+    let favorite: Bool
+
+    init(_ note: NoteProtocol) {
+        title = note.title
+        content = note.content
+        category = note.category
+        favorite = note.favorite
+    }
+}
+
 class NoteSessionManager {
     private let logger = Logger(subsystem: Bundle.main.bundleIdentifier!, category: "NoteSessionManager")
 
@@ -326,6 +343,8 @@ class NoteSessionManager {
             addOnServer {
                 updateOnServer {
                     let router = Router.allNotes(exclude: "")
+                    // A note uploaded while the list is in flight is missing from the response but not deleted.
+                    let idsBeforeRequest = Set((Note.all() ?? []).map({ $0.id }).filter({ $0 > 0 }))
                     self.session
                         .request(router, interceptor: NoteRequestInterceptor())
                         .validate(statusCode: 200..<300)
@@ -348,9 +367,8 @@ class NoteSessionManager {
                                 }
                                 if let jsonArray = json as? Array<[String: Any]> {
                                     print(jsonArray)
-                                    if let serverIds = jsonArray.map( { $0["id"] }) as? [Int64],
-                                        let knownIds = Note.all()?.map({ $0.id }).filter({ $0 > 0 }) {
-                                        let deletedOnServer = Set(knownIds).subtracting(Set(serverIds))
+                                    if let serverIds = jsonArray.map( { $0["id"] }) as? [Int64] {
+                                        let deletedOnServer = idsBeforeRequest.subtracting(Set(serverIds))
                                         if !deletedOnServer.isEmpty {
                                             Note.delete(ids: Array(deletedOnServer))
                                         }
@@ -361,7 +379,7 @@ class NoteSessionManager {
                                         for noteDict in filteredDicts {
                                             notes.append(NoteStruct(dictionary: noteDict))
                                         }
-                                        Note.update(notes: notes)
+                                        Note.merge(remote: notes)
                                     }
                                 }
                             case let .failure(error):
@@ -442,6 +460,7 @@ class NoteSessionManager {
         if let guid = newNote.guid {
             notesBeingAdded.insert(guid)
         }
+        let sent = EditableFields(note)
         session
             .request(router, interceptor: NoteRequestInterceptor())
             .validate(statusCode: 200..<300)
@@ -453,12 +472,16 @@ class NoteSessionManager {
                 switch response.result {
                 case let .success(note):
                     newNote.id = note.id
-                    newNote.modified = note.modified
-                    newNote.title = note.title
-                    newNote.content = note.content
-                    newNote.category = note.category
                     newNote.addNeeded = false
-                    newNote.updateNeeded = false
+                    if EditableFields(newNote) == sent {
+                        newNote.modified = note.modified
+                        newNote.title = note.title
+                        newNote.content = note.content
+                        newNote.category = note.category
+                        newNote.updateNeeded = false
+                    } else {
+                        newNote.updateNeeded = true
+                    }
                     result = Note.update(note: newNote)
                     handler(.success(result))
                 case let .failure(error):
@@ -472,7 +495,7 @@ class NoteSessionManager {
     func get(note: NoteProtocol, completion: SyncCompletionBlock? = nil) {
         logger.notice("Getting note...")
 
-        guard NoteSessionManager.isOnline else {
+        guard !note.addNeeded, !note.updateNeeded, !note.deleteNeeded, NoteSessionManager.isOnline else {
             completion?()
             return
         }
@@ -485,7 +508,7 @@ class NoteSessionManager {
             .responseDecodable(of: NoteStruct.self) { response in
                 switch response.result {
                 case let .success(note):
-                    Note.update(notes: [note])
+                    Note.merge(remote: [note])
                 case let .failure(error):
                     if let urlResponse = response.response {
                         switch urlResponse.statusCode {
@@ -543,6 +566,8 @@ class NoteSessionManager {
                                       "modified": modified as Any,
                                       "favorite": note.favorite]
         let router = Router.updateNote(id: Int(note.id), paramters: parameters)
+        let sent = EditableFields(note)
+        let local = note
         session
             .request(router, interceptor: NoteRequestInterceptor())
             .validate(statusCode: 200..<300)
@@ -550,7 +575,9 @@ class NoteSessionManager {
             .responseDecodable(of: NoteStruct.self) { response in
                 switch response.result {
                 case let .success(note):
-                    Note.update(notes: [note])
+                    if EditableFields(local) == sent {
+                        Note.update(notes: [note])
+                    }
                     handler(.success(nil))
                 case let .failure(error):
                     Note.update(notes: [note])
@@ -564,6 +591,12 @@ class NoteSessionManager {
                                 self.add(note: dbNote, completion: nil)
                             }
                             handler(.success(nil))
+                        case 403:
+                            var rejected = local
+                            rejected.updateNeeded = false
+                            rejected.etag = ""
+                            Note.update(notes: [rejected])
+                            handler(.failure(NoteError(message: message)))
                         default:
                             handler(.failure(NoteError(message: message)))
                         }

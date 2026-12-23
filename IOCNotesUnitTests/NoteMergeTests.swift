@@ -1,0 +1,47 @@
+// SPDX-FileCopyrightText: 2026 XeniaCloud
+// SPDX-License-Identifier: GPL-3.0-or-later
+
+import Testing
+@testable import iOCNotes
+
+@MainActor
+@Suite("Note Merge Tests", .serialized, .enabled(if: TestEnvironment.isSimulator, TestEnvironment.simulatorOnlyReason))
+final class NoteMergeTests {
+    private let id: Int64 = 987_654_321
+
+    private func serverNote(content: String) -> NoteStruct {
+        NoteStruct(dictionary: ["id": id, "content": content, "title": "Merge test"])
+    }
+
+    private func localNote() -> Note? {
+        Note.all()?.first(where: { $0.id == id })
+    }
+
+    deinit {
+        Note.delete(ids: [987_654_321])
+    }
+
+    ///
+    /// XEN-213: a sync or opening a note replaced an edit which had not been pushed yet with the older server copy.
+    ///
+    @Test("A server copy does not replace an unpushed edit")
+    func pendingEditSurvivesMerge() {
+        var edited = serverNote(content: "local edit")
+        edited.updateNeeded = true
+        Note.update(notes: [edited])
+
+        Note.merge(remote: [serverNote(content: "old server copy")])
+
+        #expect(localNote()?.content == "local edit")
+        #expect(localNote()?.updateNeeded == true)
+    }
+
+    @Test("A server copy updates a note without local changes")
+    func cleanNoteTakesServerCopy() {
+        Note.update(notes: [serverNote(content: "before")])
+
+        Note.merge(remote: [serverNote(content: "after")])
+
+        #expect(localNote()?.content == "after")
+    }
+}
