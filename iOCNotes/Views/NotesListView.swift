@@ -29,6 +29,22 @@ struct NotesListView: View {
                 notesList
             }
         }
+        // Applies to the empty state too: an empty list with no hint looks like lost notes (XEN-392).
+        .safeAreaInset(edge: .top, spacing: 0) {
+            if model.isOfflineModeOn {
+                offlineBanner
+            }
+        }
+        .alert(
+            String(localized: "Sync is off", comment: "Title of alert shown on pull to refresh while Offline Mode is on"),
+            isPresented: $model.isShowingOfflineRefreshNotice
+        ) {
+            Button(String(localized: "OK", comment: "Caption of button dismissing an alert"), role: .cancel) {
+                // Only dismisses the alert.
+            }
+        } message: {
+            Text(String(localized: "Offline Mode is on. Turn it off in Settings to sync your notes.", comment: "Message of alert shown on pull to refresh while Offline Mode is on"))
+        }
         .alert(
             String(localized: "Note Title", comment: "Title of alert to change title"),
             isPresented: Binding(get: { noteToRename != nil }, set: { if !$0 { noteToRename = nil } })
@@ -41,6 +57,17 @@ struct NotesListView: View {
         } message: {
             Text(String(localized: "Rename the note", comment: "Message of alert to change title"))
         }
+    }
+
+    private var offlineBanner: some View {
+        Label(String(localized: "Offline Mode is on. Notes are not syncing.", comment: "Banner above the notes list while Offline Mode is on"), systemImage: "wifi.slash")
+            .font(.footnote)
+            .foregroundStyle(.secondary)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal)
+            .padding(.vertical, 8)
+            .background(.bar)
+            .accessibilityIdentifier("offlineModeBanner")
     }
 
     private var notesList: some View {
@@ -59,7 +86,9 @@ struct NotesListView: View {
         }
         .listStyle(.insetGrouped)
         .refreshable {
-            await NoteSessionManager.shared.sync()
+            await model.refresh {
+                await NoteSessionManager.shared.sync()
+            }
         }
         .dropDestination(for: String.self) { items, _ in
             let contents = items.filter { !$0.isEmpty }

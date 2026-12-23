@@ -78,11 +78,45 @@ final class NotesListModel: NSObject, Logging, NSFetchedResultsControllerDelegat
 
     private(set) var groupByCategory: Bool
 
+    ///
+    /// Whether the user switched Offline Mode on, which stops all synchronization.
+    ///
+    private(set) var isOfflineModeOn = KeychainHelper.offlineMode
+
+    ///
+    /// Set when a refresh was requested while Offline Mode is on, to explain why nothing was synchronized.
+    ///
+    var isShowingOfflineRefreshNotice = false
+
     override init() {
         groupByCategory = KeychainHelper.groupByCategory
         collapsedTitles = Set(KeychainHelper.sectionExpandedInfo.filter { $0.collapsed }.map { $0.title })
         super.init()
+        NotificationCenter.default.addObserver(self, selector: #selector(offlineModeDidChange), name: .offlineModeChanged, object: nil)
         configure()
+    }
+
+    // MARK: - Offline Mode
+
+    @objc
+    private func offlineModeDidChange() {
+        isOfflineModeOn = KeychainHelper.offlineMode
+    }
+
+    ///
+    /// Handle a refresh requested by the user.
+    ///
+    /// - Parameters:
+    ///     - synchronize: Performs the synchronization. Not called while Offline Mode is on.
+    ///
+    @MainActor
+    func refresh(synchronize: () async -> Void) async {
+        guard !isOfflineModeOn else {
+            isShowingOfflineRefreshNotice = true
+            return
+        }
+
+        await synchronize()
     }
 
     // MARK: - Sorting
