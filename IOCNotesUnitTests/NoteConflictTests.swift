@@ -295,6 +295,64 @@ final class NoteConflictTests {
         #expect(!note.favorite)
     }
 
+    @Test("A favorite taken back after the reply was lost stays taken back")
+    func changedBackAfterLostReply() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        // The server applies the first change, but the reply does not arrive.
+        StubNotesServer.replies = [(500, [:]),
+                                   (412, json(title: "Conflict test", category: "", favorite: true, etag: "v2")),
+                                   (200, json(title: "Conflict test", category: "", favorite: false, etag: "v3"))]
+        note.favorite = true
+        await push(note)
+        note.favorite = false
+
+        await push(note)
+
+        #expect(StubNotesServer.requests == ["PUT \(id) \"v1\"", "PUT \(id) \"v1\"", "PUT \(id) \"v2\""])
+        #expect(StubNotesServer.bodies.last?["favorite"] == "0")
+        #expect(!note.favorite)
+        #expect(!note.updateNeeded)
+    }
+
+    @Test("A rename and category change taken back after the reply was lost stay taken back")
+    func renamedBackAfterLostReply() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        StubNotesServer.replies = [(500, [:]),
+                                   (412, json(title: "Renamed on the phone", category: "Phone", favorite: false, etag: "v2")),
+                                   (200, json(title: "Conflict test", category: "", favorite: false, etag: "v3"))]
+        note.title = "Renamed on the phone"
+        note.category = "Phone"
+        await push(note)
+        note.title = "Conflict test"
+        note.category = ""
+
+        await push(note)
+
+        #expect(StubNotesServer.bodies.last?["title"] == "Conflict test")
+        #expect(StubNotesServer.bodies.last?["category"] == "")
+        #expect(note.title == "Conflict test")
+        #expect(note.category == "")
+    }
+
+    @Test("A rename made elsewhere still wins when the change taken back never arrived")
+    func webRenameAfterFailedSend() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        StubNotesServer.replies = [(500, [:]),
+                                   (412, json(title: "Renamed on the web", category: "", favorite: false, etag: "v2")),
+                                   (200, json(title: "Renamed on the web", category: "", favorite: false, etag: "v3"))]
+        note.title = "Renamed on the phone"
+        await push(note)
+        note.title = "Conflict test"
+
+        await push(note)
+
+        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the web")
+        #expect(note.title == "Renamed on the web")
+    }
+
     @Test("Notes stored by the previous version open with the new model")
     func modelMigration() throws {
         let momd = try #require(Bundle.main.url(forResource: "Notes", withExtension: "momd"))
