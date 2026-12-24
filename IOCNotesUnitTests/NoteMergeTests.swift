@@ -43,6 +43,18 @@ final class NoteMergeTests {
         #expect(!NoteSessionManager.discardsRejectedChange(statusCode: 423, readOnly: true))
     }
 
+    @Test("A locked note gets a plain message instead of the error chain")
+    func lockedNoteMessage() {
+        let chain = "Request retry failed with retry error: status code 423"
+
+        let locked = NoteSessionManager.updateFailureMessage(statusCode: 423, error: chain)
+        #expect(!locked.body.contains("423"))
+        #expect(locked.body != chain)
+
+        #expect(NoteSessionManager.updateFailureMessage(statusCode: 500, error: chain).body == chain)
+        #expect(NoteSessionManager.updateFailureMessage(statusCode: nil, error: chain).body == chain)
+    }
+
     @Test("A server copy updates a note without local changes")
     func cleanNoteTakesServerCopy() {
         Note.update(notes: [serverNote(content: "before")])

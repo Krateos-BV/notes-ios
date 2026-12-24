@@ -275,3 +275,9 @@
 "Are you sure you want to log out?" = "Είστε βέβαιοι ότι θέλετε να αποσυνδεθείτε;";
 "Enter a name for the folder where notes should be saved on the server" = "Εισάγετε ένα όνομα για το φάκελο όπου οι σημειώσεις θα αποθηκεύονται στον διακομιστή";
 "Settings" = "Ρυθμίσεις";
+
+/* The title of an error message */
+"Note Is Open Elsewhere" = "Η σημείωση είναι ανοιχτή αλλού";
+
+/* An error message */
+"Your changes are kept on this device and will be saved later." = "Οι αλλαγές σας διατηρούνται σε αυτήν τη συσκευή και θα αποθηκευτούν αργότερα.";

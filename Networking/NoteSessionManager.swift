@@ -538,6 +538,8 @@ class NoteSessionManager {
 
         var incoming = note
         incoming.updateNeeded = true
+        // Saved before sending, so the edit is not lost if the app is closed while the request is in flight.
+        Note.update(notes: [incoming])
         if NoteSessionManager.isOnline {
             updateOnServer(incoming, updateModified: updateModified) { [weak self] result in
                 switch result {
@@ -551,11 +553,23 @@ class NoteSessionManager {
                 }
             }
         } else {
-            Note.update(notes: [incoming])
             completion?()
         }
     }
     
+    ///
+    /// What to tell the user when the server rejects a change. A locked note (`423`) is open somewhere else: the
+    /// change stays pending and a later sync pushes it, so say that instead of the retry error chain (XEN-605).
+    ///
+    nonisolated static func updateFailureMessage(statusCode: Int?, error: String) -> ErrorMessage {
+        if statusCode == 423 {
+            return ErrorMessage(title: NSLocalizedString("Note Is Open Elsewhere", comment: "The title of an error message"),
+                                body: NSLocalizedString("Your changes are kept on this device and will be saved later.", comment: "An error message"))
+        }
+        return ErrorMessage(title: NSLocalizedString("Error Updating Note", comment: "The title of an error message"),
+                            body: error)
+    }
+
     ///
     /// Whether a change the server rejected is given up. Only a read-only note's is: a `403` can also come
     /// from a temporary block in front of the server, and then the edit must stay pending (XEN-213).
@@ -589,8 +603,8 @@ class NoteSessionManager {
                     handler(.success(nil))
                 case let .failure(error):
                     Note.update(notes: [note])
-                    let message = ErrorMessage(title: NSLocalizedString("Error Updating Note", comment: "The title of an error message"),
-                                               body: error.localizedDescription)
+                    let message = NoteSessionManager.updateFailureMessage(statusCode: response.response?.statusCode,
+                                                                          error: error.localizedDescription)
                     if let urlResponse = response.response {
                         switch urlResponse.statusCode {
                         case 404, 405:
