@@ -15,8 +15,8 @@ private final class StubNotesServer: URLProtocol {
     nonisolated(unsafe) static var replies: [Reply] = []
     /// Method, path and `If-Match` of every request.
     nonisolated(unsafe) static var requests: [String] = []
-    /// JSON body of every request.
-    nonisolated(unsafe) static var bodies: [[String: Any]] = []
+    /// Fields sent with every request.
+    nonisolated(unsafe) static var bodies: [[String: String]] = []
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -35,8 +35,8 @@ private final class StubNotesServer: URLProtocol {
         client?.urlProtocolDidFinishLoading(self)
     }
 
-    /// A protocol receives the body as a stream.
-    private static func body(of request: URLRequest) -> [String: Any] {
+    /// The fields of the form-encoded body, which a protocol receives as a stream.
+    private static func body(of request: URLRequest) -> [String: String] {
         var data = request.httpBody ?? Data()
         if let stream = request.httpBodyStream {
             stream.open()
@@ -46,7 +46,9 @@ private final class StubNotesServer: URLProtocol {
                 data.append(contentsOf: buffer[0..<count])
             }
         }
-        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+        var components = URLComponents()
+        components.percentEncodedQuery = String(decoding: data, as: UTF8.self)
+        return Dictionary((components.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { _, last in last })
     }
 }
 
@@ -234,9 +236,9 @@ final class NoteConflictTests {
         await push(note)
 
         #expect(StubNotesServer.requests == ["PUT \(id) \"v1\"", "PUT \(id) \"v2\""])
-        #expect(StubNotesServer.bodies.last?["title"] as? String == "Renamed on the web")
-        #expect(StubNotesServer.bodies.last?["category"] as? String == "Web")
-        #expect(StubNotesServer.bodies.last?["favorite"] as? Bool == true)
+        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the web")
+        #expect(StubNotesServer.bodies.last?["category"] == "Web")
+        #expect(StubNotesServer.bodies.last?["favorite"] == "1")
         #expect(note.title == "Renamed on the web")
         #expect(note.category == "Web")
         #expect(note.favorite)
@@ -253,9 +255,9 @@ final class NoteConflictTests {
 
         await push(note)
 
-        #expect(StubNotesServer.bodies.last?["title"] as? String == "Renamed on the phone")
-        #expect(StubNotesServer.bodies.last?["category"] as? String == "Web")
-        #expect(StubNotesServer.bodies.last?["favorite"] as? Bool == true)
+        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the phone")
+        #expect(StubNotesServer.bodies.last?["category"] == "Web")
+        #expect(StubNotesServer.bodies.last?["favorite"] == "1")
         #expect(note.category == "Web")
         #expect(note.favorite)
     }
