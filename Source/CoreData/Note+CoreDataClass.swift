@@ -21,6 +21,53 @@ public class Note: NSManagedObject {
         self.modified = Date().timeIntervalSince1970
     }
 
+    public override func willSave() {
+        super.willSave()
+        guard !isDeleted else { return }
+
+        if !addNeeded && !updateNeeded {
+            // No local change: this is what the server has.
+            syncedMetadata = NoteMetadata(title: title, category: category, favorite: favorite)
+        } else if syncedMetadata == nil {
+            // Synced before these values were stored and now changed for the first time: the last saved ones.
+            let saved = committedValues(forKeys: ["title", "category", "favorite", "addNeeded", "updateNeeded"])
+            if saved["addNeeded"] as? Bool == false, saved["updateNeeded"] as? Bool == false,
+               let title = saved["title"] as? String, let category = saved["category"] as? String,
+               let favorite = saved["favorite"] as? Bool {
+                syncedMetadata = NoteMetadata(title: title, category: category, favorite: favorite)
+            }
+        }
+    }
+
+    ///
+    /// The title, category and favorite the server last had, to tell which of them were changed here.
+    /// `nil` if unknown.
+    ///
+    var syncedMetadata: NoteMetadata? {
+        get {
+            guard let syncedTitle, let syncedCategory else { return nil }
+            return NoteMetadata(title: syncedTitle, category: syncedCategory, favorite: syncedFavorite)
+        }
+        set {
+            // Only real changes: assigning inside `willSave()` would otherwise call it again without end.
+            guard newValue != syncedMetadata else { return }
+            syncedTitle = newValue?.title
+            syncedCategory = newValue?.category
+            syncedFavorite = newValue?.favorite ?? false
+        }
+    }
+
+    ///
+    /// Take over the title, category and favorite changed elsewhere, keeping those changed here since `base`.
+    ///
+    func takeMetadata(of server: NoteProtocol, base: NoteMetadata?) {
+        let merged = NoteMetadata(self).merging(server: NoteMetadata(server), base: base)
+        title = merged.title
+        category = merged.category
+        favorite = merged.favorite
+        syncedMetadata = NoteMetadata(server)
+    }
+
     @objc var sectionName: String {
         if self.category.isEmpty {
             return Constants.noCategory

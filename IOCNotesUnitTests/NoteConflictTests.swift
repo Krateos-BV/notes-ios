@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import CoreData
+import CoreData
 import Foundation
 import Testing
 @testable import iOCNotes
@@ -260,6 +261,76 @@ final class NoteConflictTests {
         #expect(StubNotesServer.bodies.last?["favorite"] == "1")
         #expect(note.category == "Web")
         #expect(note.favorite)
+    }
+
+    @Test("Only the fields changed here win over the server's")
+    func metadataMerge() {
+        let base = NoteMetadata(title: "old", category: "old", favorite: false)
+        let local = NoteMetadata(title: "old", category: "phone", favorite: false)
+        let server = NoteMetadata(title: "web", category: "web", favorite: true)
+        #expect(local.merging(server: server, base: base) == NoteMetadata(title: "web", category: "phone", favorite: true))
+        #expect(local.merging(server: server, base: nil) == local)
+    }
+
+    @Test("A favorite taken back while the first one is sent stays taken back")
+    func changedBackWhileSending() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        StubNotesServer.replies = [(200, json(title: "Conflict test", category: "", favorite: true, etag: "v2")),
+                                   (412, json(title: "Renamed on the web", category: "", favorite: true, etag: "v3")),
+                                   (200, json(title: "Renamed on the web", category: "", favorite: false, etag: "v4"))]
+
+        await withCheckedContinuation { continuation in
+            let group = DispatchGroup()
+            for favorite in [true, false] {
+                note.favorite = favorite
+                group.enter()
+                manager.update(note: note) { group.leave() }
+            }
+            group.notify(queue: .main) { continuation.resume() }
+        }
+
+        #expect(StubNotesServer.bodies.last?["favorite"] == "0")
+        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the web")
+        #expect(!note.favorite)
+    }
+
+    @Test("Notes stored by the previous version open with the new model")
+    func modelMigration() throws {
+        let momd = try #require(Bundle.main.url(forResource: "Notes", withExtension: "momd"))
+        let old = try #require(NSManagedObjectModel(contentsOf: momd.appendingPathComponent("Notes.mom")))
+        let new = try #require(NSManagedObjectModel(contentsOf: momd))
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let storeURL = folder.appendingPathComponent("Notes.sqlite")
+        let options: [AnyHashable: Any] = [NSMigratePersistentStoresAutomaticallyOption: true,
+                                           NSInferMappingModelAutomaticallyOption: true]
+
+        // Without the `Note` class, whose new properties the old model does not have. Set before the models are used.
+        old.entitiesByName["Note"]?.managedObjectClassName = NSStringFromClass(NSManagedObject.self)
+        new.entitiesByName["Note"]?.managedObjectClassName = NSStringFromClass(NSManagedObject.self)
+
+        let writer = NSPersistentStoreCoordinator(managedObjectModel: old)
+        let written = try writer.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL, options: options)
+        let writing = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        writing.persistentStoreCoordinator = writer
+        let record = NSEntityDescription.insertNewObject(forEntityName: "Note", into: writing)
+        record.setValue("kept", forKey: "content")
+        record.setValue("", forKey: "category")
+        record.setValue("title", forKey: "title")
+        record.setValue(false, forKey: "error")
+        try writing.save()
+        try writer.remove(written)
+
+        let reader = NSPersistentStoreCoordinator(managedObjectModel: new)
+        try reader.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL, options: options)
+        let reading = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        reading.persistentStoreCoordinator = reader
+        let records = try reading.fetch(NSFetchRequest<NSManagedObject>(entityName: "Note"))
+
+        #expect(records.first?.value(forKey: "content") as? String == "kept")
+        #expect(records.first?.value(forKey: "syncedTitle") == nil)
     }
 
     @Test("Conflict choices")

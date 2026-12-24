@@ -23,6 +23,10 @@ extension Note {
     @NSManaged public var id: Int64
     @NSManaged public var modified: Double
     @NSManaged public var readOnly: Bool
+    /// The title, category and favorite the server last had, see ``Note/syncedMetadata``.
+    @NSManaged public var syncedCategory: String?
+    @NSManaged public var syncedFavorite: Bool
+    @NSManaged public var syncedTitle: String?
     @NSManaged public var title: String
     @NSManaged public var updateNeeded: Bool
 }

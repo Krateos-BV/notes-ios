@@ -203,6 +203,7 @@
 		F3E3D5C92F9F6A1C007FC9F0 /* Note+CoreDataProperties.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Note+CoreDataProperties.swift"; sourceTree = "<group>"; };
 		F3F7344B2C6FA550007C8C0B /* NotesData.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NotesData.swift; sourceTree = "<group>"; };
 		F3F7344D2C6FA550007C8C0B /* Notes.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = Notes.xcdatamodel; sourceTree = "<group>"; };
+		CE0620012F1D000000000620 /* Notes2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = Notes2.xcdatamodel; sourceTree = "<group>"; };
 		F3F734572C6FAC17007C8C0B /* Theming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theming.swift; sourceTree = "<group>"; };
 		F3F7345A2C6FAD80007C8C0B /* BaseUIVIewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BaseUIVIewController.swift; sourceTree = "<group>"; };
 		F3F7345B2C6FA550007C8C0B /* NotesV1.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = NotesV1.xcdatamodel; sourceTree = "<group>"; };
@@ -1245,10 +1246,11 @@
 		F3F7344A2C6FA550007C8C0B /* Notes.xcdatamodeld */ = {
 			isa = XCVersionGroup;
 			children = (
+				CE0620012F1D000000000620 /* Notes2.xcdatamodel */,
 				F3F7344D2C6FA550007C8C0B /* Notes.xcdatamodel */,
 				F3F7345B2C6FA550007C8C0B /* NotesV1.xcdatamodel */,
 			);
-			currentVersion = F3F7344D2C6FA550007C8C0B /* Notes.xcdatamodel */;
+			currentVersion = CE0620012F1D000000000620 /* Notes2.xcdatamodel */;
 			path = Notes.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;
