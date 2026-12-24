@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 
 import CoreData
+import CoreData
 import Foundation
 import Testing
 @testable import iOCNotes
@@ -15,6 +16,8 @@ private final class StubNotesServer: URLProtocol {
     nonisolated(unsafe) static var replies: [Reply] = []
     /// Method, path and `If-Match` of every request.
     nonisolated(unsafe) static var requests: [String] = []
+    /// Fields sent with every request.
+    nonisolated(unsafe) static var bodies: [[String: String]] = []
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -24,12 +27,29 @@ private final class StubNotesServer: URLProtocol {
         let method = request.httpMethod ?? ""
         let path = request.url?.lastPathComponent ?? ""
         Self.requests.append("\(method) \(path) \(request.value(forHTTPHeaderField: "If-Match") ?? "-")")
+        Self.bodies.append(Self.body(of: request))
         let reply: Reply = Self.replies.isEmpty ? (500, [:]) : Self.replies.removeFirst()
         let response = HTTPURLResponse(url: request.url!, statusCode: reply.status, httpVersion: nil,
                                        headerFields: ["Content-Type": "application/json"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: (try? JSONSerialization.data(withJSONObject: reply.note)) ?? Data())
         client?.urlProtocolDidFinishLoading(self)
+    }
+
+    /// The fields of the form-encoded body, which a protocol receives as a stream.
+    private static func body(of request: URLRequest) -> [String: String] {
+        var data = request.httpBody ?? Data()
+        if let stream = request.httpBodyStream {
+            stream.open()
+            defer { stream.close() }
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while case let count = stream.read(&buffer, maxLength: buffer.count), count > 0 {
+                data.append(contentsOf: buffer[0..<count])
+            }
+        }
+        var components = URLComponents()
+        components.percentEncodedQuery = String(decoding: data, as: UTF8.self)
+        return Dictionary((components.queryItems ?? []).map { ($0.name, $0.value ?? "") }, uniquingKeysWith: { _, last in last })
     }
 }
 
@@ -49,6 +69,7 @@ final class NoteConflictTests {
         manager = NoteSessionManager(configuration: configuration)
         StubNotesServer.replies = []
         StubNotesServer.requests = []
+        StubNotesServer.bodies = []
     }
 
     deinit {
@@ -59,6 +80,14 @@ final class NoteConflictTests {
     private func json(_ content: String, etag: String, id: Int64? = nil, modified: Int = 100) -> [String: Any] {
         ["id": id ?? self.id, "content": content, "title": "Conflict test", "category": "", "favorite": false,
          "modified": modified, "etag": etag]
+    }
+
+    private func json(title: String, category: String, favorite: Bool, etag: String) -> [String: Any] {
+        var note = json("base", etag: etag)
+        note["title"] = title
+        note["category"] = category
+        note["favorite"] = favorite
+        return note
     }
 
     private func storedNote(_ content: String, etag: String) throws -> Note {
@@ -195,6 +224,114 @@ final class NoteConflictTests {
         #expect(StubNotesServer.requests == ["PUT \(id) \"\"", "PUT \(id) \"v1\""])
         #expect(note.content == "edit")
         #expect(!note.updateNeeded)
+    }
+
+    @Test("Favoriting an outdated note keeps a rename and category change made elsewhere")
+    func favoriteKeepsWebRename() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        note.favorite = true
+        StubNotesServer.replies = [(412, json(title: "Renamed on the web", category: "Web", favorite: false, etag: "v2")),
+                                   (200, json(title: "Renamed on the web", category: "Web", favorite: true, etag: "v3"))]
+
+        await push(note)
+
+        #expect(StubNotesServer.requests == ["PUT \(id) \"v1\"", "PUT \(id) \"v2\""])
+        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the web")
+        #expect(StubNotesServer.bodies.last?["category"] == "Web")
+        #expect(StubNotesServer.bodies.last?["favorite"] == "1")
+        #expect(note.title == "Renamed on the web")
+        #expect(note.category == "Web")
+        #expect(note.favorite)
+        #expect(!note.updateNeeded)
+    }
+
+    @Test("A rename made here keeps a favorite and category change made elsewhere")
+    func renameKeepsWebFavorite() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        note.title = "Renamed on the phone"
+        StubNotesServer.replies = [(412, json(title: "Conflict test", category: "Web", favorite: true, etag: "v2")),
+                                   (200, json(title: "Renamed on the phone", category: "Web", favorite: true, etag: "v3"))]
+
+        await push(note)
+
+        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the phone")
+        #expect(StubNotesServer.bodies.last?["category"] == "Web")
+        #expect(StubNotesServer.bodies.last?["favorite"] == "1")
+        #expect(note.category == "Web")
+        #expect(note.favorite)
+    }
+
+    @Test("Only the fields changed here win over the server's")
+    func metadataMerge() {
+        let base = NoteMetadata(title: "old", category: "old", favorite: false)
+        let local = NoteMetadata(title: "old", category: "phone", favorite: false)
+        let server = NoteMetadata(title: "web", category: "web", favorite: true)
+        #expect(local.merging(server: server, base: base) == NoteMetadata(title: "web", category: "phone", favorite: true))
+        #expect(local.merging(server: server, base: nil) == local)
+    }
+
+    @Test("A favorite taken back while the first one is sent stays taken back")
+    func changedBackWhileSending() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        StubNotesServer.replies = [(200, json(title: "Conflict test", category: "", favorite: true, etag: "v2")),
+                                   (412, json(title: "Renamed on the web", category: "", favorite: true, etag: "v3")),
+                                   (200, json(title: "Renamed on the web", category: "", favorite: false, etag: "v4"))]
+
+        await withCheckedContinuation { continuation in
+            let group = DispatchGroup()
+            for favorite in [true, false] {
+                note.favorite = favorite
+                group.enter()
+                manager.update(note: note) { group.leave() }
+            }
+            group.notify(queue: .main) { continuation.resume() }
+        }
+
+        #expect(StubNotesServer.bodies.last?["favorite"] == "0")
+        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the web")
+        #expect(!note.favorite)
+    }
+
+    @Test("Notes stored by the previous version open with the new model")
+    func modelMigration() throws {
+        let momd = try #require(Bundle.main.url(forResource: "Notes", withExtension: "momd"))
+        // Copies: the loaded models can be the ones the app already uses, which can no longer be changed.
+        let old = try #require(NSManagedObjectModel(contentsOf: momd.appendingPathComponent("Notes.mom"))?.copy() as? NSManagedObjectModel)
+        let new = try #require(NSManagedObjectModel(contentsOf: momd)?.copy() as? NSManagedObjectModel)
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let storeURL = folder.appendingPathComponent("Notes.sqlite")
+        let options: [AnyHashable: Any] = [NSMigratePersistentStoresAutomaticallyOption: true,
+                                           NSInferMappingModelAutomaticallyOption: true]
+
+        // Without the `Note` class, whose new properties the old model does not have. Set before the models are used.
+        old.entitiesByName["Note"]?.managedObjectClassName = NSStringFromClass(NSManagedObject.self)
+        new.entitiesByName["Note"]?.managedObjectClassName = NSStringFromClass(NSManagedObject.self)
+
+        let writer = NSPersistentStoreCoordinator(managedObjectModel: old)
+        let written = try writer.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL, options: options)
+        let writing = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        writing.persistentStoreCoordinator = writer
+        let record = NSEntityDescription.insertNewObject(forEntityName: "Note", into: writing)
+        record.setValue("kept", forKey: "content")
+        record.setValue("", forKey: "category")
+        record.setValue("title", forKey: "title")
+        record.setValue(false, forKey: "error")
+        try writing.save()
+        try writer.remove(written)
+
+        let reader = NSPersistentStoreCoordinator(managedObjectModel: new)
+        try reader.addPersistentStore(ofType: NSSQLiteStoreType, configurationName: nil, at: storeURL, options: options)
+        let reading = NSManagedObjectContext(concurrencyType: .mainQueueConcurrencyType)
+        reading.persistentStoreCoordinator = reader
+        let records = try reading.fetch(NSFetchRequest<NSManagedObject>(entityName: "Note"))
+
+        #expect(records.first?.value(forKey: "content") as? String == "kept")
+        #expect(records.first?.value(forKey: "syncedTitle") == nil)
     }
 
     @Test("Conflict choices")

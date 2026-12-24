@@ -101,6 +101,41 @@ struct EditableFields: Equatable {
         category = note.category
         favorite = note.favorite
     }
+
+    init(content: String, metadata: NoteMetadata) {
+        title = metadata.title
+        self.content = content
+        category = metadata.category
+        favorite = metadata.favorite
+    }
+}
+
+///
+/// What a note has besides its text.
+///
+struct NoteMetadata: Equatable {
+    var title: String
+    var category: String
+    var favorite: Bool
+
+    init(title: String, category: String, favorite: Bool) {
+        self.title = title
+        self.category = category
+        self.favorite = favorite
+    }
+
+    init(_ note: NoteProtocol) {
+        self.init(title: note.title, category: note.category, favorite: note.favorite)
+    }
+
+    /// Field by field: a value changed here since `base` stays, any other one is the server's.
+    /// Without a `base` the local values stay.
+    func merging(server: NoteMetadata, base: NoteMetadata?) -> NoteMetadata {
+        guard let base else { return self }
+        return NoteMetadata(title: title == base.title ? server.title : title,
+                            category: category == base.category ? server.category : category,
+                            favorite: favorite == base.favorite ? server.favorite : favorite)
+    }
 }
 
 ///
@@ -524,6 +559,7 @@ class NoteSessionManager {
                         newNote.updateNeeded = false
                     } else {
                         newNote.updateNeeded = true
+                        newNote.takeMetadata(of: note, base: NoteMetadata(title: sent.title, category: sent.category, favorite: sent.favorite))
                     }
                     result = Note.update(note: newNote)
                     handler(.success(result))
@@ -692,6 +728,7 @@ class NoteSessionManager {
                         // Edited again in the meantime: the next update builds on what the server has now.
                         local.etag = note.etag
                         local.modified = note.modified
+                        local.takeMetadata(of: note, base: NoteMetadata(title: sent.title, category: sent.category, favorite: sent.favorite))
                         Note.update(notes: [local])
                     }
                     handler(.success(nil))
@@ -709,7 +746,10 @@ class NoteSessionManager {
                             handler(.failure(NoteError(message: message)))
                             return
                         }
-                        switch UpdateConflict.resolve(local: EditableFields(local), server: EditableFields(server),
+                        // What the phone did not change is the server's, so it is not sent back over it.
+                        let base = local.syncedMetadata
+                        let merged = NoteMetadata(local).merging(server: NoteMetadata(server), base: base)
+                        switch UpdateConflict.resolve(local: EditableFields(content: local.content, metadata: merged), server: EditableFields(server),
                                                       baseEtag: local.etag, baseModified: local.modified, serverModified: server.modified) {
                         case .adoptServer:
                             var server = server
@@ -722,6 +762,7 @@ class NoteSessionManager {
                                 handler(.failure(NoteError(message: message)))
                                 return
                             }
+                            local.takeMetadata(of: server, base: base)
                             local.etag = server.etag
                             Note.update(notes: [local])
                             self.updateOnServer(local, updateModified: updateModified, isRetry: true, handler: handler)
