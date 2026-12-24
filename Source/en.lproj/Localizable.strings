@@ -284,3 +284,9 @@
 
 /* Title of alert shown on pull to refresh while Offline Mode is on */
 "Sync is off" = "Sync is off";
+
+/* The title of an error message */
+"Note Is Open Elsewhere" = "Note is open elsewhere";
+
+/* An error message */
+"Your changes are kept on this device and will be saved later." = "Your changes are kept on this device and will be saved later.";
