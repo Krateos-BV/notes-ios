@@ -336,6 +336,33 @@ final class NoteConflictTests {
         #expect(note.category == "")
     }
 
+    @Test("A rename and category change taken back after two lost replies stay taken back")
+    func renamedBackAfterTwoLostReplies() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        // The server applies the first change. Neither its reply nor the one to the second change arrives.
+        StubNotesServer.replies = [(500, [:]),
+                                   (500, [:]),
+                                   (412, json(title: "Renamed once", category: "First", favorite: false, etag: "v2")),
+                                   (200, json(title: "Conflict test", category: "", favorite: false, etag: "v3"))]
+        note.title = "Renamed once"
+        note.category = "First"
+        await push(note)
+        note.title = "Renamed twice"
+        note.category = "Second"
+        await push(note)
+        note.title = "Conflict test"
+        note.category = ""
+
+        await push(note)
+
+        #expect(StubNotesServer.bodies.last?["title"] == "Conflict test")
+        #expect(StubNotesServer.bodies.last?["category"] == "")
+        #expect(note.title == "Conflict test")
+        #expect(note.category == "")
+        #expect(!note.updateNeeded)
+    }
+
     @Test("A rename made elsewhere still wins when the change taken back never arrived")
     func webRenameAfterFailedSend() async throws {
         let note = try storedNote("base", etag: "v1")
