@@ -341,16 +341,17 @@ final class NoteConflictTests {
         let note = try storedNote("base", etag: "v1")
         defer { cleanUp([note]) }
         StubNotesServer.replies = [(500, [:]),
-                                   (412, json(title: "Renamed on the web", category: "", favorite: false, etag: "v2")),
-                                   (200, json(title: "Renamed on the web", category: "", favorite: false, etag: "v3"))]
+                                   (412, json(title: "Renamed on the web", category: "", favorite: false, etag: "v2"))]
         note.title = "Renamed on the phone"
         await push(note)
         note.title = "Conflict test"
 
         await push(note)
 
-        #expect(StubNotesServer.bodies.last?["title"] == "Renamed on the web")
+        // Nothing is left to send, so the server's note is taken as it is.
+        #expect(StubNotesServer.requests.count == 2)
         #expect(note.title == "Renamed on the web")
+        #expect(!note.updateNeeded)
     }
 
     @Test("Notes stored by the previous version open with the new model")
