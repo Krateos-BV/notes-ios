@@ -290,3 +290,12 @@
 
 /* An error message */
 "Your changes are kept on this device and will be saved later." = "Je wijzigingen blijven op dit apparaat bewaard en worden later opgeslagen.";
+
+/* The title of an error message */
+"Note Changed Elsewhere" = "Notitie is elders gewijzigd";
+
+/* An error message, the parameter is a note title */
+"Both versions are kept. Yours was saved as \"%@\"." = "Beide versies zijn bewaard. De jouwe is opgeslagen als \"%@\".";
+
+/* Title of the second note kept after a conflict: original title, date and time */
+"%@ (conflict %@)" = "%@ (conflict %@)";

@@ -151,6 +151,7 @@ class NoteSessionManager {
 
     /// An update asked for while another one of the same note was on its way.
     private struct QueuedUpdate {
+        var isRequested = false
         var updateModified = false
         var completions: [SyncCompletionBlock] = []
     }
@@ -487,6 +488,10 @@ class NoteSessionManager {
 
     func addToServer(note: Note, handler: @escaping SyncHandler) {
         let newNote = note
+        // Notes taken from the note list have none. It marks the note as being added.
+        if newNote.guid == nil {
+            newNote.guid = UUID().uuidString
+        }
         var result: Note?
         let parameters: Parameters = ["title": note.title as Any,
                                       "content": note.content as Any,
@@ -582,9 +587,13 @@ class NoteSessionManager {
             return
         }
 
+        // An addition already on its way notices the change itself.
+        let isBeingAdded = stored.guid.map({ notesBeingAdded.contains($0) }) ?? false
+        let id = stored.id
+
         if stored.addNeeded {
-            // Not on the server yet, so there is nothing to update. An addition already on its way notices the change.
-            if let guid = stored.guid, notesBeingAdded.contains(guid) {
+            // Not on the server yet, so there is nothing to update.
+            if isBeingAdded {
                 completion?()
             } else {
                 add(note: stored) { _ in completion?() }
@@ -592,13 +601,19 @@ class NoteSessionManager {
             return
         }
 
-        let id = stored.id
         if var queued = updatesInFlight[id] {
+            queued.isRequested = true
             queued.updateModified = queued.updateModified || updateModified
             if let completion {
                 queued.completions.append(completion)
             }
             updatesInFlight[id] = queued
+            return
+        }
+
+        // Deleted elsewhere and on its way back to the server: its old id is gone.
+        if isBeingAdded {
+            completion?()
             return
         }
 
@@ -609,7 +624,7 @@ class NoteSessionManager {
 
             switch result {
             case .success( _):
-                if let self, let queued, stored.managedObjectContext != nil, !stored.isDeleted, stored.updateNeeded {
+                if let self, let queued, queued.isRequested, stored.managedObjectContext != nil, !stored.isDeleted, stored.updateNeeded {
                     self.update(note: stored, updateModified: queued.updateModified) {
                         completions.forEach({ $0() })
                     }
@@ -686,8 +701,8 @@ class NoteSessionManager {
                                                                           error: error.localizedDescription)
                     switch response.response?.statusCode {
                     case 404?, 405?:
-                        self.add(note: local, completion: nil)
-                        handler(.success(nil))
+                        // Done when the note is back on the server, so nothing is sent to the old id meanwhile.
+                        self.add(note: local) { _ in handler(.success(nil)) }
                     case 412?:
                         guard let data = response.data,
                               let server = try? JSONDecoder().decode(NoteStruct.self, from: data) else {

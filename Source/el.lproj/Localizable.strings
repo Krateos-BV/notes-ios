@@ -281,3 +281,12 @@
 
 /* An error message */
 "Your changes are kept on this device and will be saved later." = "Οι αλλαγές σας διατηρούνται σε αυτήν τη συσκευή και θα αποθηκευτούν αργότερα.";
+
+/* The title of an error message */
+"Note Changed Elsewhere" = "Η σημείωση άλλαξε αλλού";
+
+/* An error message, the parameter is a note title */
+"Both versions are kept. Yours was saved as \"%@\"." = "Διατηρούνται και οι δύο εκδόσεις. Η δική σας αποθηκεύτηκε ως \"%@\".";
+
+/* Title of the second note kept after a conflict: original title, date and time */
+"%@ (conflict %@)" = "%@ (διένεξη %@)";
