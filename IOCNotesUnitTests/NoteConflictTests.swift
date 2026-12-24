@@ -354,11 +354,11 @@ final class NoteConflictTests {
         #expect(!note.updateNeeded)
     }
 
-    @Test("Notes stored by the previous version open with the new model")
-    func modelMigration() throws {
+    @Test("Notes stored by earlier versions open with the new model", arguments: ["Notes", "Notes2"])
+    func modelMigration(from version: String) throws {
         let momd = try #require(Bundle.main.url(forResource: "Notes", withExtension: "momd"))
         // Copies: the loaded models can be the ones the app already uses, which can no longer be changed.
-        let old = try #require(NSManagedObjectModel(contentsOf: momd.appendingPathComponent("Notes.mom"))?.copy() as? NSManagedObjectModel)
+        let old = try #require(NSManagedObjectModel(contentsOf: momd.appendingPathComponent("\(version).mom"))?.copy() as? NSManagedObjectModel)
         let new = try #require(NSManagedObjectModel(contentsOf: momd)?.copy() as? NSManagedObjectModel)
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -391,6 +391,7 @@ final class NoteConflictTests {
 
         #expect(records.first?.value(forKey: "content") as? String == "kept")
         #expect(records.first?.value(forKey: "syncedTitle") == nil)
+        #expect(records.first?.value(forKey: "sentFavorite") == nil)
     }
 
     @Test("Conflict choices")
