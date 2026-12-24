@@ -37,4 +37,28 @@ struct LoginNavigationPolicyTests {
         let target = try url(string)
         #expect(NCBrandOptions.shared.loginAllows(target) == false)
     }
+
+    private func flowContains(_ string: String) throws -> Bool {
+        let opened = try url(NCBrandOptions.shared.loginBaseUrl + "/index.php/login/v2/flow/token")
+        return try NCBrandOptions.shared.loginFlowContains(url(string), openedAt: opened)
+    }
+
+    @Test(arguments: [
+        "https://portal.xeniacloud.eu/index.php/login/v2/flow",
+        "https://portal.xeniacloud.eu/index.php/login/v2/grant?stateToken=x",
+        "https://portal.xeniacloud.eu/index.php/apps/user_oidc/code?code=x",
+        "https://auth.xeniacloud.eu/if/flow/default-authentication-flow/"
+    ]) func signInPagesKeepTheFlow(_ string: String) throws {
+        #expect(try flowContains(string))
+    }
+
+    /// The reviewer of XEN-502 ended on the dashboard and the sheet never closed.
+    @Test(arguments: [
+        "https://portal.xeniacloud.eu/index.php",
+        "https://portal.xeniacloud.eu/index.php/apps/dashboard/",
+        "https://portal.xeniacloud.eu/index.php/apps/files/",
+        "https://portal.xeniacloud.eu/index.php/unsupported"
+    ]) func signedInPagesLoseTheFlow(_ string: String) throws {
+        #expect(try flowContains(string) == false)
+    }
 }
