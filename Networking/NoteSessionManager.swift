@@ -593,11 +593,12 @@ class NoteSessionManager {
         }
 
         let id = stored.id
-        if updatesInFlight[id] != nil {
-            updatesInFlight[id]?.updateModified = updatesInFlight[id]?.updateModified == true || updateModified
+        if var queued = updatesInFlight[id] {
+            queued.updateModified = queued.updateModified || updateModified
             if let completion {
-                updatesInFlight[id]?.completions.append(completion)
+                queued.completions.append(completion)
             }
+            updatesInFlight[id] = queued
             return
         }
 
