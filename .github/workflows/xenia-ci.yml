@@ -70,6 +70,25 @@ jobs:
       - name: Locate built .app
         run: find build/Build/Products -maxdepth 2 -type d -name "*.app"
 
+      # XEN-621: a .strings file on disk ships only if the Xcode project lists it.
+      - name: Dutch and Greek strings are in the built app
+        run: |
+          APP=$(find build/Build/Products -maxdepth 2 -type d -name "*.app" | head -1)
+          [ -n "$APP" ] || { echo "::error::no built .app found"; exit 1; }
+          missing=0
+          for lang in nl el; do
+            for table in Localizable Categories Main_iPhone; do
+              file="$APP/$lang.lproj/$table.strings"
+              if [ -f "$file" ]; then
+                echo "found $lang.lproj/$table.strings"
+              else
+                echo "::error::$lang.lproj/$table.strings is not in the built app"
+                missing=1
+              fi
+            done
+          done
+          exit "$missing"
+
       - name: Upload built .app
         uses: actions/upload-artifact@v4
         with:

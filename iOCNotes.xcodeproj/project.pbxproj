@@ -209,6 +209,12 @@
 		F7BB8B7129915A650010D2F7 /* Launch Screen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = "Launch Screen.storyboard"; sourceTree = "<group>"; };
 		F7F08128299D0B53006A2041 /* NCViewerNextcloudText.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; path = NCViewerNextcloudText.storyboard; sourceTree = "<group>"; };
 		F7F08129299D0B53006A2041 /* NCViewerNextcloudText.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = NCViewerNextcloudText.swift; sourceTree = "<group>"; };
+		CE0621012F1C000000000621 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CE0621022F1C000000000621 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/Localizable.strings; sourceTree = "<group>"; };
+		CE0621032F1C000000000621 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Main_iPhone.strings; sourceTree = "<group>"; };
+		CE0621042F1C000000000621 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/Main_iPhone.strings; sourceTree = "<group>"; };
+		CE0621052F1C000000000621 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Categories.strings; sourceTree = "<group>"; };
+		CE0621062F1C000000000621 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/Categories.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -583,6 +589,8 @@
 				de,
 				cs,
 				ko,
+				nl,
+				el,
 			);
 			mainGroup = D0CFE52A1888A7BD00165839;
 			packageReferences = (
@@ -738,6 +746,8 @@
 				D00CDFC5194E6835007505E9 /* de */,
 				D0B0F39F2734C11200E51C3F /* cs */,
 				D0B0F3A02734C11700E51C3F /* ko */,
+				CE0621012F1C000000000621 /* nl */,
+				CE0621022F1C000000000621 /* el */,
 			);
 			name = Localizable.strings;
 			sourceTree = "<group>";
@@ -751,6 +761,8 @@
 				D09E43111E2C46A20010E4B3 /* de */,
 				D076F73A26BCBEBB0093F22A /* cs */,
 				D03E93DC2734BEF30066BC8F /* ko */,
+				CE0621032F1C000000000621 /* nl */,
+				CE0621042F1C000000000621 /* el */,
 			);
 			name = Main_iPhone.storyboard;
 			sourceTree = "<group>";
@@ -764,6 +776,8 @@
 				D0BCFE722454BF47007C4CA3 /* de */,
 				D076F73C26BCBEBB0093F22A /* cs */,
 				D03E93DE2734BEF30066BC8F /* ko */,
+				CE0621052F1C000000000621 /* nl */,
+				CE0621062F1C000000000621 /* el */,
 			);
 			name = Categories.storyboard;
 			sourceTree = "<group>";
