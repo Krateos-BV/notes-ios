@@ -215,6 +215,8 @@
 		CE0621042F1C000000000621 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/Main_iPhone.strings; sourceTree = "<group>"; };
 		CE0621052F1C000000000621 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/Categories.strings; sourceTree = "<group>"; };
 		CE0621062F1C000000000621 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/Categories.strings; sourceTree = "<group>"; };
+		CE0622012F1C000000000622 /* nl */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = nl; path = nl.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		CE0622022F1C000000000622 /* el */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = el; path = el.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -790,6 +792,8 @@
 				D00CDFC6194E6835007505E9 /* de */,
 				D076F73E26BCBEC00093F22A /* cs */,
 				D0B0F3A12734C11F00E51C3F /* ko */,
+				CE0622012F1C000000000622 /* nl */,
+				CE0622022F1C000000000622 /* el */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

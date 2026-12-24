@@ -290,3 +290,12 @@
 
 /* Title of the second note kept after a conflict: original title, date and time */
 "%@ (conflict %@)" = "%@ (διένεξη %@)";
+
+/* Banner above the notes list while Offline Mode is on */
+"Offline Mode is on. Notes are not syncing." = "Η λειτουργία εκτός σύνδεσης είναι ενεργή. Οι σημειώσεις δεν συγχρονίζονται.";
+
+/* Message of alert shown on pull to refresh while Offline Mode is on */
+"Offline Mode is on. Turn it off in Settings to sync your notes." = "Η λειτουργία εκτός σύνδεσης είναι ενεργή. Απενεργοποιήστε την στις Ρυθμίσεις για να συγχρονίσετε τις σημειώσεις σας.";
+
+/* Title of alert shown on pull to refresh while Offline Mode is on */
+"Sync is off" = "Ο συγχρονισμός είναι απενεργοποιημένος";

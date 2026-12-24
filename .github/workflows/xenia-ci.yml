@@ -77,7 +77,7 @@ jobs:
           [ -n "$APP" ] || { echo "::error::no built .app found"; exit 1; }
           missing=0
           for lang in nl el; do
-            for table in Localizable Categories Main_iPhone; do
+            for table in Localizable Categories Main_iPhone InfoPlist; do
               file="$APP/$lang.lproj/$table.strings"
               if [ -f "$file" ]; then
                 echo "found $lang.lproj/$table.strings"
