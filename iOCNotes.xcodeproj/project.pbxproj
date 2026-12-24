@@ -1179,7 +1179,7 @@
 			repositoryURL = "https://github.com/Krateos-BV/NextcloudKit";
 			requirement = {
 				kind = revision;
-				revision = 8419bf270dd32429f993a81ccf9db42b44dfb29b;
+				revision = b27a80afb27c39941fd7e82cbd5dc1228d6ed1d1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
