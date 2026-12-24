@@ -15,6 +15,8 @@ private final class StubNotesServer: URLProtocol {
     nonisolated(unsafe) static var replies: [Reply] = []
     /// Method, path and `If-Match` of every request.
     nonisolated(unsafe) static var requests: [String] = []
+    /// JSON body of every request.
+    nonisolated(unsafe) static var bodies: [[String: Any]] = []
 
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -24,12 +26,27 @@ private final class StubNotesServer: URLProtocol {
         let method = request.httpMethod ?? ""
         let path = request.url?.lastPathComponent ?? ""
         Self.requests.append("\(method) \(path) \(request.value(forHTTPHeaderField: "If-Match") ?? "-")")
+        Self.bodies.append(Self.body(of: request))
         let reply: Reply = Self.replies.isEmpty ? (500, [:]) : Self.replies.removeFirst()
         let response = HTTPURLResponse(url: request.url!, statusCode: reply.status, httpVersion: nil,
                                        headerFields: ["Content-Type": "application/json"])!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: (try? JSONSerialization.data(withJSONObject: reply.note)) ?? Data())
         client?.urlProtocolDidFinishLoading(self)
+    }
+
+    /// A protocol receives the body as a stream.
+    private static func body(of request: URLRequest) -> [String: Any] {
+        var data = request.httpBody ?? Data()
+        if let stream = request.httpBodyStream {
+            stream.open()
+            defer { stream.close() }
+            var buffer = [UInt8](repeating: 0, count: 4096)
+            while case let count = stream.read(&buffer, maxLength: buffer.count), count > 0 {
+                data.append(contentsOf: buffer[0..<count])
+            }
+        }
+        return (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
     }
 }
 
@@ -49,6 +66,7 @@ final class NoteConflictTests {
         manager = NoteSessionManager(configuration: configuration)
         StubNotesServer.replies = []
         StubNotesServer.requests = []
+        StubNotesServer.bodies = []
     }
 
     deinit {
@@ -59,6 +77,14 @@ final class NoteConflictTests {
     private func json(_ content: String, etag: String, id: Int64? = nil, modified: Int = 100) -> [String: Any] {
         ["id": id ?? self.id, "content": content, "title": "Conflict test", "category": "", "favorite": false,
          "modified": modified, "etag": etag]
+    }
+
+    private func json(title: String, category: String, favorite: Bool, etag: String) -> [String: Any] {
+        var note = json("base", etag: etag)
+        note["title"] = title
+        note["category"] = category
+        note["favorite"] = favorite
+        return note
     }
 
     private func storedNote(_ content: String, etag: String) throws -> Note {
@@ -195,6 +221,43 @@ final class NoteConflictTests {
         #expect(StubNotesServer.requests == ["PUT \(id) \"\"", "PUT \(id) \"v1\""])
         #expect(note.content == "edit")
         #expect(!note.updateNeeded)
+    }
+
+    @Test("Favoriting an outdated note keeps a rename and category change made elsewhere")
+    func favoriteKeepsWebRename() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        note.favorite = true
+        StubNotesServer.replies = [(412, json(title: "Renamed on the web", category: "Web", favorite: false, etag: "v2")),
+                                   (200, json(title: "Renamed on the web", category: "Web", favorite: true, etag: "v3"))]
+
+        await push(note)
+
+        #expect(StubNotesServer.requests == ["PUT \(id) \"v1\"", "PUT \(id) \"v2\""])
+        #expect(StubNotesServer.bodies.last?["title"] as? String == "Renamed on the web")
+        #expect(StubNotesServer.bodies.last?["category"] as? String == "Web")
+        #expect(StubNotesServer.bodies.last?["favorite"] as? Bool == true)
+        #expect(note.title == "Renamed on the web")
+        #expect(note.category == "Web")
+        #expect(note.favorite)
+        #expect(!note.updateNeeded)
+    }
+
+    @Test("A rename made here keeps a favorite and category change made elsewhere")
+    func renameKeepsWebFavorite() async throws {
+        let note = try storedNote("base", etag: "v1")
+        defer { cleanUp([note]) }
+        note.title = "Renamed on the phone"
+        StubNotesServer.replies = [(412, json(title: "Conflict test", category: "Web", favorite: true, etag: "v2")),
+                                   (200, json(title: "Renamed on the phone", category: "Web", favorite: true, etag: "v3"))]
+
+        await push(note)
+
+        #expect(StubNotesServer.bodies.last?["title"] as? String == "Renamed on the phone")
+        #expect(StubNotesServer.bodies.last?["category"] as? String == "Web")
+        #expect(StubNotesServer.bodies.last?["favorite"] as? Bool == true)
+        #expect(note.category == "Web")
+        #expect(note.favorite)
     }
 
     @Test("Conflict choices")
