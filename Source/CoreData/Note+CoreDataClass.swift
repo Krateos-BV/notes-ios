@@ -248,6 +248,49 @@ public class Note: NSManagedObject {
         }
     }
 
+    ///
+    /// Keep both sides of a conflict: `content`, the local text, goes into a new note which still has to be added
+    /// to the server. With `server`, the existing note takes the server's version. Saved in one step.
+    ///
+    static func copy(of note: Note, content: String, replacingWith server: NoteStruct? = nil) -> Note? {
+        var result: Note?
+        NotesData.mainThreadContext.performAndWait {
+            let copy = NSEntityDescription.insertNewObject(forEntityName: entityName, into: NotesData.mainThreadContext) as! Note
+            copy.title = conflictTitle(note.title, date: Date())
+            copy.content = content
+            copy.category = note.category
+            copy.favorite = note.favorite
+
+            if let server {
+                note.title = server.title
+                note.content = server.content
+                note.category = server.category
+                note.favorite = server.favorite
+                note.readOnly = server.readOnly
+                note.modified = server.modified
+                note.etag = server.etag
+                note.updateNeeded = false
+            }
+
+            do {
+                try NotesData.mainThreadContext.save()
+                result = copy
+            } catch let error as NSError {
+                print("Could not save conflict copy \(error), \(error.userInfo)")
+            }
+        }
+        return result
+    }
+
+    /// The title is the file name on the server, so the date has no colons or slashes.
+    static func conflictTitle(_ title: String, date: Date) -> String {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH.mm.ss"
+        let format = NSLocalizedString("%@ (conflict %@)", comment: "Title of the second note kept after a conflict: original title, date and time")
+        return String(format: format, title, formatter.string(from: date))
+    }
+
     static func delete(note: NoteProtocol) {
         NotesData.mainThreadContext.performAndWait {
             let request: NSFetchRequest<Note> = Note.fetchRequest()
