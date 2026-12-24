@@ -23,6 +23,10 @@ extension Note {
     @NSManaged public var id: Int64
     @NSManaged public var modified: Double
     @NSManaged public var readOnly: Bool
+    /// Values sent without a reply yet, see ``Note/rememberSent(_:)``.
+    @NSManaged public var sentCategory: String?
+    @NSManaged public var sentFavorite: NSNumber?
+    @NSManaged public var sentTitle: String?
     /// The title, category and favorite the server last had, see ``Note/syncedMetadata``.
     @NSManaged public var syncedCategory: String?
     @NSManaged public var syncedFavorite: Bool

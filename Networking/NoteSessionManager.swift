@@ -707,6 +707,9 @@ class NoteSessionManager {
                                       "favorite": local.favorite]
         let router = Router.updateNote(id: Int(local.id), etag: local.etag, paramters: parameters)
         let sent = EditableFields(local)
+        // Saved before sending, so it is still known if the app is closed before the reply arrives.
+        local.rememberSent(NoteMetadata(local))
+        Note.update(notes: [local])
         session
             .request(router, interceptor: NoteRequestInterceptor())
             .validate(statusCode: 200..<300)
@@ -747,7 +750,7 @@ class NoteSessionManager {
                             return
                         }
                         // What the phone did not change is the server's, so it is not sent back over it.
-                        let base = local.syncedMetadata
+                        let base = local.syncedMetadata(matching: server)
                         let merged = NoteMetadata(local).merging(server: NoteMetadata(server), base: base)
                         switch UpdateConflict.resolve(local: EditableFields(content: local.content, metadata: merged), server: EditableFields(server),
                                                       baseEtag: local.etag, baseModified: local.modified, serverModified: server.modified) {
