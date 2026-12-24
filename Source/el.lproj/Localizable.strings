@@ -299,3 +299,45 @@
 
 /* Title of alert shown on pull to refresh while Offline Mode is on */
 "Sync is off" = "Ο συγχρονισμός είναι απενεργοποιημένος";
+
+/* Shown when there are no notes to display */
+"No Notes" = "Δεν υπάρχουν σημειώσεις";
+
+/* Action to share a note */
+"Share" = "Κοινοποίηση";
+
+/* Action to mark a note as favorite */
+"Favorite" = "Προσθήκη στα αγαπημένα";
+
+/* Action to unmark a note as favorite */
+"Remove from Favorites" = "Αφαίρεση από τα αγαπημένα";
+
+/* Menu heading for note list sorting options */
+"Sorting" = "Ταξινόμηση";
+
+/* Sorting option grouping notes into their categories */
+"Group by category" = "Ομαδοποίηση ανά κατηγορία";
+
+/* Sorting option ordering notes by modification date */
+"Sort by most recent" = "Ταξινόμηση με τις πιο πρόσφατες πρώτα";
+
+/* Direct editing failure followed by the underlying error */
+"Cannot open file for direct editing: %@" = "Δεν είναι δυνατό το άνοιγμα του αρχείου για άμεση επεξεργασία: %@";
+
+/* The title of an error message */
+"Error Getting Settings" = "Σφάλμα λήψης ρυθμίσεων";
+
+/* The title of an error message */
+"Error Updating Settings" = "Σφάλμα ενημέρωσης ρυθμίσεων";
+
+/* An error message */
+"Unable to delete locked file on server" = "Δεν είναι δυνατή η διαγραφή κλειδωμένου αρχείου στον διακομιστή";
+
+/* An error message */
+"The server request timed out" = "Το αίτημα προς τον διακομιστή έληξε";
+
+/* Plain text file format, the parameter is the file extension */
+"Plain Text (%@)" = "Απλό κείμενο (%@)";
+
+/* Markdown file format, the parameter is the file extension */
+"Markdown (%@)" = "Markdown (%@)";

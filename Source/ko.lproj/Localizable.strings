@@ -299,3 +299,45 @@
 
 /* Title of the second note kept after a conflict: original title, date and time */
 "%@ (conflict %@)" = "%@ (충돌 %@)";
+
+/* Shown when there are no notes to display */
+"No Notes" = "메모 없음";
+
+/* Action to share a note */
+"Share" = "공유";
+
+/* Action to mark a note as favorite */
+"Favorite" = "즐겨찾기에 추가";
+
+/* Action to unmark a note as favorite */
+"Remove from Favorites" = "즐겨찾기에서 제거";
+
+/* Menu heading for note list sorting options */
+"Sorting" = "정렬";
+
+/* Sorting option grouping notes into their categories */
+"Group by category" = "분류별로 묶기";
+
+/* Sorting option ordering notes by modification date */
+"Sort by most recent" = "최신순 정렬";
+
+/* Direct editing failure followed by the underlying error */
+"Cannot open file for direct editing: %@" = "직접 편집할 파일을 열 수 없음: %@";
+
+/* The title of an error message */
+"Error Getting Settings" = "설정 가져오기 오류";
+
+/* The title of an error message */
+"Error Updating Settings" = "설정 업데이트 오류";
+
+/* An error message */
+"Unable to delete locked file on server" = "서버에서 잠긴 파일을 삭제할 수 없음";
+
+/* An error message */
+"The server request timed out" = "서버 요청 시간이 초과되었습니다";
+
+/* Plain text file format, the parameter is the file extension */
+"Plain Text (%@)" = "일반 텍스트 (%@)";
+
+/* Markdown file format, the parameter is the file extension */
+"Markdown (%@)" = "마크다운 (%@)";

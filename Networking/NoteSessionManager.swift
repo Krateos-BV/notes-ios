@@ -468,7 +468,7 @@ class NoteSessionManager {
                                     }
                                 } else if error.isRequestRetryError {
                                     let message = ErrorMessage(title: NSLocalizedString("Error Syncing Notes", comment: "The title of an error message"),
-                                                               body: "The server request timed out")
+                                                               body: NSLocalizedString("The server request timed out", comment: "An error message"))
                                     self.showErrorMessage(message: message)
                                 } else {
                                     let message = ErrorMessage(title: NSLocalizedString("Error Syncing Notes", comment: "The title of an error message"),

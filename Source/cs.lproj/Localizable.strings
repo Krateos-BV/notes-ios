@@ -299,3 +299,45 @@
 
 /* Title of the second note kept after a conflict: original title, date and time */
 "%@ (conflict %@)" = "%@ (konflikt %@)";
+
+/* Shown when there are no notes to display */
+"No Notes" = "Žádné poznámky";
+
+/* Action to share a note */
+"Share" = "Sdílet";
+
+/* Action to mark a note as favorite */
+"Favorite" = "Přidat do oblíbených";
+
+/* Action to unmark a note as favorite */
+"Remove from Favorites" = "Odebrat z oblíbených";
+
+/* Menu heading for note list sorting options */
+"Sorting" = "Řazení";
+
+/* Sorting option grouping notes into their categories */
+"Group by category" = "Seskupit podle kategorie";
+
+/* Sorting option ordering notes by modification date */
+"Sort by most recent" = "Seřadit od nejnovějších";
+
+/* Direct editing failure followed by the underlying error */
+"Cannot open file for direct editing: %@" = "Soubor nelze otevřít pro přímé úpravy: %@";
+
+/* The title of an error message */
+"Error Getting Settings" = "Chyba při získávání nastavení";
+
+/* The title of an error message */
+"Error Updating Settings" = "Chyba při aktualizaci nastavení";
+
+/* An error message */
+"Unable to delete locked file on server" = "Uzamčený soubor na serveru nelze smazat";
+
+/* An error message */
+"The server request timed out" = "Časový limit požadavku na server vypršel";
+
+/* Plain text file format, the parameter is the file extension */
+"Plain Text (%@)" = "Neformátovaný text (%@)";
+
+/* Markdown file format, the parameter is the file extension */
+"Markdown (%@)" = "Markdown (%@)";

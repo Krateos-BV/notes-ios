@@ -10,9 +10,9 @@ enum FileSuffix: Int, CustomStringConvertible, Equatable {
     var description: String {
         switch self {
         case .txt:
-            return NSLocalizedString("Plain Text (\(suffix))", comment: "Extension for plain text")
+            return String(format: NSLocalizedString("Plain Text (%@)", comment: "Plain text file format, the parameter is the file extension"), "*\(suffix)")
         case .md:
-            return NSLocalizedString("Markdown (\(suffix))", comment: "Extension for markdown")
+            return String(format: NSLocalizedString("Markdown (%@)", comment: "Markdown file format, the parameter is the file extension"), "*\(suffix)")
         }
     }
 
