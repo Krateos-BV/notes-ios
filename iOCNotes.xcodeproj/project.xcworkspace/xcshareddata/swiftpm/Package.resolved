@@ -42,7 +42,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/Krateos-BV/NextcloudKit",
       "state" : {
-        "revision" : "5019b607c6ffb85154d0cc6be555a2f1ef1fbef6"
+        "revision" : "8419bf270dd32429f993a81ccf9db42b44dfb29b"
       }
     },
     {
