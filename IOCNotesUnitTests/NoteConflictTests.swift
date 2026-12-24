@@ -161,5 +161,9 @@ final class NoteConflictTests {
         #expect(EditorChange.between(shown: "typed", loaded: "old", stored: "old") == .save)
         #expect(EditorChange.between(shown: "typed", loaded: "old", stored: "new") == .keepBoth)
         #expect(EditorChange.between(shown: "same", loaded: "old", stored: "same") == .unchanged)
+
+        // The screen already shows the server's text when the editor moves to the copy.
+        #expect(EditorChange.textAfterAdopting(shown: "server", loaded: "server", copy: "mine") == "mine")
+        #expect(EditorChange.textAfterAdopting(shown: "mine, more", loaded: "mine", copy: "mine") == "mine, more")
     }
 }

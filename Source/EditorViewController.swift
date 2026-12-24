@@ -20,6 +20,12 @@ enum EditorChange: Equatable {
         }
         return stored == loaded ? .save : .keepBoth
     }
+
+    /// The text to show when the editor moves to a conflict copy. Without unsaved typing that is the copy's:
+    /// the screen may already have reloaded the server's text, which must not be saved over the copy.
+    static func textAfterAdopting(shown: String, loaded: String, copy: String) -> String {
+        shown == loaded ? copy : shown
+    }
 }
 
 class EditorViewController: UIViewController {
@@ -75,12 +81,16 @@ class EditorViewController: UIViewController {
         loadedText = text
     }
 
-    /// Carry on in the copy holding the local version, keeping the text on screen.
+    /// Carry on in the copy holding the local version, keeping whatever is typed and not saved yet.
     private func adopt(_ copy: Note) {
         isAdoptingCopy = true
         note = copy
         isAdoptingCopy = false
         isNewNote = false
+        let text = EditorChange.textAfterAdopting(shown: noteView.text, loaded: loadedText, copy: copy.content)
+        if text != noteView.text {
+            noteView.text = text
+        }
         loadedText = copy.content
         updateHeaderLabel()
     }
