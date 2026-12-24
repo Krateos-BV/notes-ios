@@ -1,1 +1,2 @@
-"NSLocalNetworkUsageDescription" = "Xenia Notes needs local network access if your server is hosted locally";
+"NSCameraUsageDescription" = "QR 코드로 로그인하려면 카메라 접근 권한이 필요합니다.";
+"NSLocalNetworkUsageDescription" = "서버가 로컬에서 호스팅되는 경우 Xenia Notes에 로컬 네트워크 접근 권한이 필요합니다";

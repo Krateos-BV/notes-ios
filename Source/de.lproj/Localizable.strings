@@ -275,3 +275,27 @@
 "Are you sure you want to log out?" = "Möchten Sie sich wirklich abmelden?";
 "Enter a name for the folder where notes should be saved on the server" = "Geben Sie einen Namen für den Ordner ein, in dem Notizen auf dem Server gespeichert werden sollen";
 "Settings" = "Einstellungen";
+
+/* Banner above the notes list while Offline Mode is on */
+"Offline Mode is on. Notes are not syncing." = "Der Offline-Modus ist aktiviert. Notizen werden nicht synchronisiert.";
+
+/* Message of alert shown on pull to refresh while Offline Mode is on */
+"Offline Mode is on. Turn it off in Settings to sync your notes." = "Der Offline-Modus ist aktiviert. Deaktivieren Sie ihn in den Einstellungen, um Ihre Notizen zu synchronisieren.";
+
+/* Title of alert shown on pull to refresh while Offline Mode is on */
+"Sync is off" = "Synchronisierung ist deaktiviert";
+
+/* The title of an error message */
+"Note Is Open Elsewhere" = "Notiz ist anderswo geöffnet";
+
+/* An error message */
+"Your changes are kept on this device and will be saved later." = "Ihre Änderungen bleiben auf diesem Gerät erhalten und werden später gespeichert.";
+
+/* The title of an error message */
+"Note Changed Elsewhere" = "Notiz wurde anderswo geändert";
+
+/* An error message, the parameter is a note title */
+"Both versions are kept. Yours was saved as \"%@\"." = "Beide Versionen bleiben erhalten. Ihre wurde als \"%@\" gespeichert.";
+
+/* Title of the second note kept after a conflict: original title, date and time */
+"%@ (conflict %@)" = "%@ (Konflikt %@)";

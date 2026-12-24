@@ -2,7 +2,7 @@
 "<Please provide as much details as possible about what you were doing when the crash occurred.>" = "<충돌이 발생 했을 때 무엇을 하고 있었는지 최대한 자세히 설명해주시기 바랍니다.>";
 
 /* Support email body placeholder */
-"<Please state your question or problem here>" = "Please state your question or problem here";
+"<Please state your question or problem here>" = "<여기에 질문이나 문제를 적어 주세요>";
 
 /* An error message */
 "A server installation could not be found. Check the server address." = "서버 설치를 찾을 수 없습니다. 서버 주소를 확인하시기 바랍니다.";
@@ -11,7 +11,7 @@
 "Acknowledgements" = "감사의 글";
 
 /* Title of alert for adding a category */
-"Add Category" = "Add category";
+"Add Category" = "카테고리 추가";
 
 /* Item to show all notes */
 "All" = "모두";
@@ -27,10 +27,10 @@
 "Category" = "분류";
 
 /* Action to change category of a note */
-"Category…" = "Category…";
+"Category…" = "카테고리…";
 
 /* Action to change category of a note */
-"Change Category…" = "Change category…";
+"Change Category…" = "카테고리 변경…";
 
 /* An error message */
 "Check username and password." = "사용자 이름과 암호를 검사.";
@@ -57,7 +57,7 @@
 "Connection failure" = "연결 실패";
 
 /* Alert view title */
-"Crash Detected" = "Crash detected";
+"Crash Detected" = "충돌이 감지됨";
 
 /* Action to delete a note */
 "Delete" = "삭제";
@@ -69,22 +69,22 @@
 "Enter a name for the new category" = "새 분류에 대하여 이름을 입력하십시오.";
 
 /* The title of an error message */
-"Error Adding Note" = "Error adding note";
+"Error Adding Note" = "메모 추가 오류";
 
 /* The title of an error message */
-"Error Deleting Note" = "Error deleting note";
+"Error Deleting Note" = "메모 삭제 오류";
 
 /* The title of an error message */
-"Error Getting Note" = "Error getting note";
+"Error Getting Note" = "메모 가져오기 오류";
 
 /* The title of an error message */
-"Error Syncing Notes" = "Error syncing notes";
+"Error Syncing Notes" = "메모 동기화 오류";
 
 /* The title of an error message */
-"Error Updating Note" = "Error updating note";
+"Error Updating Note" = "메모 업데이트 오류";
 
 /* The title of an error message */
-"Error Updating Notes" = "Error updating notes";
+"Error Updating Notes" = "메모 업데이트 오류";
 
 /* An error message */
 "Failed to connect to a server. Check your settings." = "서버에 연결하는데 실패했습니다. 설정을 확인하십시오.";
@@ -96,7 +96,7 @@
 "HTML" = "HTML";
 
 /* A status label indicating that the user is logged in */
-"Logged In" = "Logged in";
+"Logged In" = "로그인됨";
 
 /* Header title, main */
 "MAIN" = "메인";
@@ -108,7 +108,7 @@
 "New note" = "새 메모";
 
 /* No comment provided by engineer. */
-"No thanks" = "No thanks";
+"No thanks" = "아니요, 괜찮습니다";
 
 /* Status information, not connected */
 "Not connected to Notes on a server" = "서버 상의 메모와 연결되지 않음";
@@ -120,7 +120,7 @@
 "Not logged in" = "로그인 되지 않음";
 
 /* Title of alert to change title */
-"Note Title" = "Note title";
+"Note Title" = "메모 제목";
 
 /* An error message */
 "Notes could not be found on your server. Make sure it is installed and enabled" = "서버에서 메모를 찾을 수 없습니다. 설치가 되고 활성화되었는지 확인하십시오.";
@@ -132,10 +132,10 @@
 "OK" = "OK";
 
 /* Title for Open In activity */
-"Open in…" = "Open in…";
+"Open in…" = "다음에서 열기…";
 
 /* A menu option for sharing in plain text format */
-"Plain Text" = "Plain text";
+"Plain Text" = "일반 텍스트";
 
 /* A message
    A message to check network connection */
@@ -152,10 +152,10 @@
 "Rename the note" = "메모 이름 바꾸기";
 
 /* Action to change title of a note */
-"Rename…" = "Rename…";
+"Rename…" = "이름 변경…";
 
 /* A menu option for sharing in rich text format */
-"Rich Text" = "Rich text";
+"Rich Text" = "서식 있는 텍스트";
 
 /* Placeholder text when no note is selected */
 "Select or create a note." = "메모를 선택하거나 생성하기";
@@ -167,10 +167,10 @@
 "Server not found" = "서버를 찾을 수 없음";
 
 /* A message title */
-"Server Reachable" = "Server reachable";
+"Server Reachable" = "서버에 연결 가능";
 
 /* Title of a menu with sharing options */
-"Share Note As" = "Share note as";
+"Share Note As" = "다음 형식으로 메모 공유";
 
 /* A message title */
 "Success" = "성공";
@@ -186,7 +186,7 @@
 
 /* A message title
    The title of an error message */
-"Unable to Reach Server" = "Unable to reach server";
+"Unable to Reach Server" = "서버에 연결할 수 없음";
 
 /* An error message title */
 "Unauthorized" = "권한 없음";
@@ -195,10 +195,10 @@
 "Uncategorized" = "분류되지 않음";
 
 /* Message with Notes version, product name and version */
-"Using Notes %1$@ on %2$@ %3$@." = "Using Notes %1$@ on %2$@ %3$@.";
+"Using Notes %1$@ on %2$@ %3$@." = "%2$@ %3$@에서 Notes %1$@ 사용 중.";
 
 /* No comment provided by engineer. */
-"Yes, please!" = "Yes, please!";
+"Yes, please!" = "네, 좋아요!";
 
 /* A message */
 "You are now connected to Notes on your server" = "서버 상의 메모와 연결되었습니다.";
@@ -225,7 +225,7 @@
 "No" = "아니요";
 
 /* Title of alert to change notes folder */
-"Notes Folder" = "Notes folder";
+"Notes Folder" = "메모 폴더";
 
 /* A menu option for sharing in pdf format */
 "PDF" = "PDF";
@@ -237,7 +237,7 @@
 "The certificate for this server is invalid" = "이 서버의 인증서가 잘못됨";
 
 /* No comment provided by engineer. */
-"View Certificate" = "View certificate";
+"View Certificate" = "인증서 보기";
 
 /* No comment provided by engineer. */
 "Yes" = "예";
@@ -248,30 +248,54 @@
 "Notes" = "메모";
 
 "Cancel" = "취소";
-"Scan QR Code" = "Scan QR Code";
+"Scan QR Code" = "QR 코드 스캔";
 "Close" = "닫기";
-"Server Address" = "Server Address";
-"The address of your Nextcloud web interface when you open it in your browser." = "The address of your Nextcloud web interface when you open it in your browser.";
-"The entered server address is invalid." = "The entered server address is invalid.";
-"Accounts from our other apps were found on this device. Would you like to add one of these?" = "Accounts from our other apps were found on this device. Would you like to add one of these?";
-"Shared Accounts" = "Shared Accounts";
+"Server Address" = "서버 주소";
+"The address of your Nextcloud web interface when you open it in your browser." = "브라우저에서 열 때 사용하는 Nextcloud 웹 인터페이스의 주소입니다.";
+"The entered server address is invalid." = "입력한 서버 주소가 잘못되었습니다.";
+"Accounts from our other apps were found on this device. Would you like to add one of these?" = "이 기기에서 당사 다른 앱의 계정을 찾았습니다. 그중 하나를 추가하시겠습니까?";
+"Shared Accounts" = "공유 계정";
 
 // SettingsView
 "Account" = "계정";
 "Log Out" = "로그 아웃";
 "Synchronization" = "동기화";
-"Synchronize on Start" = "Synchronize on Start";
+"Synchronize on Start" = "시작할 때 동기화";
 "Offline Mode" = "오프라인 모드";
-"Server Settings" = "Server Settings";
-"Notes Path" = "Notes Path";
-"Internal Editor" = "Internal Editor";
+"Server Settings" = "서버 설정";
+"Notes Path" = "메모 경로";
+"Internal Editor" = "내부 편집기";
 "File Extension" = "파일 확장자";
-"About This App" = "About This App";
+"About This App" = "이 앱에 관하여";
 "Client Version" = "클라이언트 버전";
 "Server Version" = "서버 버전";
 "Privacy and Legal Policy" = "개인정보 보호와 법적 고지";
-"Show Source Code on GitHub" = "Show Source Code on GitHub";
-"Logout" = "Logout";
-"Are you sure you want to log out?" = "Are you sure you want to log out?";
+"Show Source Code on GitHub" = "GitHub에서 소스 코드 보기";
+"Logout" = "로그아웃";
+"Are you sure you want to log out?" = "로그아웃하시겠습니까?";
 "Enter a name for the folder where notes should be saved on the server" = "메모가 서버상에 저장되어야 할 폴더의 이름을 입력하십시오.";
 "Settings" = "설정";
+
+/* Banner above the notes list while Offline Mode is on */
+"Offline Mode is on. Notes are not syncing." = "오프라인 모드가 켜져 있습니다. 메모가 동기화되지 않습니다.";
+
+/* Message of alert shown on pull to refresh while Offline Mode is on */
+"Offline Mode is on. Turn it off in Settings to sync your notes." = "오프라인 모드가 켜져 있습니다. 메모를 동기화하려면 설정에서 끄십시오.";
+
+/* Title of alert shown on pull to refresh while Offline Mode is on */
+"Sync is off" = "동기화 꺼짐";
+
+/* The title of an error message */
+"Note Is Open Elsewhere" = "다른 곳에서 메모가 열려 있음";
+
+/* An error message */
+"Your changes are kept on this device and will be saved later." = "변경 사항은 이 기기에 보관되며 나중에 저장됩니다.";
+
+/* The title of an error message */
+"Note Changed Elsewhere" = "다른 곳에서 메모가 변경됨";
+
+/* An error message, the parameter is a note title */
+"Both versions are kept. Yours was saved as \"%@\"." = "두 버전이 모두 보관되었습니다. 내 버전은 \"%@\"(으)로 저장되었습니다.";
+
+/* Title of the second note kept after a conflict: original title, date and time */
+"%@ (conflict %@)" = "%@ (충돌 %@)";

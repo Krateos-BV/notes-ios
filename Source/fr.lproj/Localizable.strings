@@ -18,10 +18,10 @@
 
 /* A menu action
    A menu option for cancelling */
-"Cancel" = "Cancel";
+"Cancel" = "Annuler";
 
 /* Header title, categories */
-"CATEGORIES" = "CATEGORIES";
+"CATEGORIES" = "CATÉGORIES";
 
 /* 'Category' menu item */
 "Category" = "Catégorie";
@@ -247,7 +247,7 @@
 
 "Notes" = "Notes";
 
-"Cancel" = "Cancel";
+"Cancel" = "Annuler";
 "Scan QR Code" = "Scanner le QR code";
 "Close" = "Fermer";
 "Server Address" = "Adresse du serveur";
@@ -275,3 +275,27 @@
 "Are you sure you want to log out?" = "Êtes-vous sûr de vouloir vous déconnecter ?";
 "Enter a name for the folder where notes should be saved on the server" = "Entrez un nom pour le dossier où les notes seront sauvegardées sur le serveur.";
 "Settings" = "Paramètres";
+
+/* Banner above the notes list while Offline Mode is on */
+"Offline Mode is on. Notes are not syncing." = "Le mode hors connexion est activé. Les notes ne sont pas synchronisées.";
+
+/* Message of alert shown on pull to refresh while Offline Mode is on */
+"Offline Mode is on. Turn it off in Settings to sync your notes." = "Le mode hors connexion est activé. Désactivez-le dans les paramètres pour synchroniser vos notes.";
+
+/* Title of alert shown on pull to refresh while Offline Mode is on */
+"Sync is off" = "La synchronisation est désactivée";
+
+/* The title of an error message */
+"Note Is Open Elsewhere" = "La note est ouverte ailleurs";
+
+/* An error message */
+"Your changes are kept on this device and will be saved later." = "Vos modifications sont conservées sur cet appareil et seront enregistrées plus tard.";
+
+/* The title of an error message */
+"Note Changed Elsewhere" = "La note a été modifiée ailleurs";
+
+/* An error message, the parameter is a note title */
+"Both versions are kept. Yours was saved as \"%@\"." = "Les deux versions sont conservées. La vôtre a été enregistrée sous \"%@\".";
+
+/* Title of the second note kept after a conflict: original title, date and time */
+"%@ (conflict %@)" = "%@ (conflit %@)";

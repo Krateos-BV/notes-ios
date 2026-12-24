@@ -173,7 +173,7 @@
 "Share Note As" = "Notitie delen als";
 
 /* A message title */
-"Success" = "Success";
+"Success" = "Gelukt";
 
 /* A message */
 "The network connection is working properly." = "De netwerkverbinding werkt naar behoren.";
@@ -195,7 +195,7 @@
 "Uncategorized" = "Niet gecategoriseerd ";
 
 /* Message with Notes version, product name and version */
-"Using Notes %1$@ on %2$@ %3$@." = "Using Notes %1$@ on %2$@ %3$@.";
+"Using Notes %1$@ on %2$@ %3$@." = "Je gebruikt Notes %1$@ op %2$@ %3$@.";
 
 /* No comment provided by engineer. */
 "Yes, please!" = "Ja, graag!";
@@ -258,20 +258,20 @@
 
 // SettingsView
 "Account" = "Account";
-"Log Out" = "Log Out";
+"Log Out" = "Uitloggen";
 "Synchronization" = "Synchronisatie";
-"Synchronize on Start" = "Synchronize on Start";
-"Offline Mode" = "Offline Mode";
-"Server Settings" = "Server Settings";
-"Notes Path" = "Notes Path";
-"Internal Editor" = "Internal Editor";
-"File Extension" = "File Extension";
-"About This App" = "About This App";
+"Synchronize on Start" = "Synchroniseren bij het starten";
+"Offline Mode" = "Offlinemodus";
+"Server Settings" = "Serverinstellingen";
+"Notes Path" = "Pad voor notities";
+"Internal Editor" = "Interne editor";
+"File Extension" = "Bestandsextensie";
+"About This App" = "Over deze app";
 "Client Version" = "Clientversie";
 "Server Version" = "Serverversie";
 "Privacy and Legal Policy" = "Privacy- en Juridisch Beleid";
-"Show Source Code on GitHub" = "Show Source Code on GitHub";
-"Logout" = "Logout";
+"Show Source Code on GitHub" = "Broncode op GitHub tonen";
+"Logout" = "Uitloggen";
 "Are you sure you want to log out?" = "Weet je zeker dat je wilt uitloggen?";
 "Enter a name for the folder where notes should be saved on the server" = "Voer een naam in voor de map waarin notities op de server moeten worden opgeslagen";
 "Settings" = "Instellingen";

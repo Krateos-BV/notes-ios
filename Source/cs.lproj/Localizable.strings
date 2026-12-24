@@ -275,3 +275,27 @@
 "Are you sure you want to log out?" = "Opravdu se chcete odhlásit?";
 "Enter a name for the folder where notes should be saved on the server" = "Zadejte název složky do které mají být poznámky ukládány na serveru";
 "Settings" = "Nastavení";
+
+/* Banner above the notes list while Offline Mode is on */
+"Offline Mode is on. Notes are not syncing." = "Režim bez připojení je zapnutý. Poznámky se nesynchronizují.";
+
+/* Message of alert shown on pull to refresh while Offline Mode is on */
+"Offline Mode is on. Turn it off in Settings to sync your notes." = "Režim bez připojení je zapnutý. Chcete-li poznámky synchronizovat, vypněte ho v Nastavení.";
+
+/* Title of alert shown on pull to refresh while Offline Mode is on */
+"Sync is off" = "Synchronizace je vypnutá";
+
+/* The title of an error message */
+"Note Is Open Elsewhere" = "Poznámka je otevřená jinde";
+
+/* An error message */
+"Your changes are kept on this device and will be saved later." = "Vaše změny zůstávají v tomto zařízení a uloží se později.";
+
+/* The title of an error message */
+"Note Changed Elsewhere" = "Poznámka byla změněna jinde";
+
+/* An error message, the parameter is a note title */
+"Both versions are kept. Yours was saved as \"%@\"." = "Obě verze byly zachovány. Ta vaše byla uložena jako \"%@\".";
+
+/* Title of the second note kept after a conflict: original title, date and time */
+"%@ (conflict %@)" = "%@ (konflikt %@)";
