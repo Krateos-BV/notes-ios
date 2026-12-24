@@ -57,10 +57,10 @@ struct SettingsView: View {
                     Toggle("Internal Editor", isOn: $store.internalEditor)
 
                     Picker("File Extension", selection: $fileExtension) {
-                        Text(verbatim: "Plain Text (*.txt)")
+                        Text(verbatim: FileSuffix.txt.description)
                             .tag(FileSuffix.txt)
 
-                        Text(verbatim: "Markdown (*.md)")
+                        Text(verbatim: FileSuffix.md.description)
                             .tag(FileSuffix.md)
                     }
                     .onAppear {

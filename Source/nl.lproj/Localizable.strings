@@ -299,3 +299,45 @@
 
 /* Title of the second note kept after a conflict: original title, date and time */
 "%@ (conflict %@)" = "%@ (conflict %@)";
+
+/* Shown when there are no notes to display */
+"No Notes" = "Geen notities";
+
+/* Action to share a note */
+"Share" = "Delen";
+
+/* Action to mark a note as favorite */
+"Favorite" = "Als favoriet markeren";
+
+/* Action to unmark a note as favorite */
+"Remove from Favorites" = "Uit favorieten verwijderen";
+
+/* Menu heading for note list sorting options */
+"Sorting" = "Sortering";
+
+/* Sorting option grouping notes into their categories */
+"Group by category" = "Groeperen op categorie";
+
+/* Sorting option ordering notes by modification date */
+"Sort by most recent" = "Sorteren op meest recent";
+
+/* Direct editing failure followed by the underlying error */
+"Cannot open file for direct editing: %@" = "Kan bestand niet openen voor direct bewerken: %@";
+
+/* The title of an error message */
+"Error Getting Settings" = "Fout bij ophalen van instellingen";
+
+/* The title of an error message */
+"Error Updating Settings" = "Fout bij bijwerken van instellingen";
+
+/* An error message */
+"Unable to delete locked file on server" = "Kan vergrendeld bestand niet van de server verwijderen";
+
+/* An error message */
+"The server request timed out" = "Het verzoek aan de server duurde te lang";
+
+/* Plain text file format, the parameter is the file extension */
+"Plain Text (%@)" = "Platte tekst (%@)";
+
+/* Markdown file format, the parameter is the file extension */
+"Markdown (%@)" = "Markdown (%@)";

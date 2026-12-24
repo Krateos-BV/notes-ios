@@ -299,3 +299,45 @@
 
 /* Title of the second note kept after a conflict: original title, date and time */
 "%@ (conflict %@)" = "%@ (conflict %@)";
+
+/* Shown when there are no notes to display */
+"No Notes" = "No Notes";
+
+/* Action to share a note */
+"Share" = "Share";
+
+/* Action to mark a note as favorite */
+"Favorite" = "Favorite";
+
+/* Action to unmark a note as favorite */
+"Remove from Favorites" = "Remove from Favorites";
+
+/* Menu heading for note list sorting options */
+"Sorting" = "Sorting";
+
+/* Sorting option grouping notes into their categories */
+"Group by category" = "Group by category";
+
+/* Sorting option ordering notes by modification date */
+"Sort by most recent" = "Sort by most recent";
+
+/* Direct editing failure followed by the underlying error */
+"Cannot open file for direct editing: %@" = "Cannot open file for direct editing: %@";
+
+/* The title of an error message */
+"Error Getting Settings" = "Error Getting Settings";
+
+/* The title of an error message */
+"Error Updating Settings" = "Error Updating Settings";
+
+/* An error message */
+"Unable to delete locked file on server" = "Unable to delete locked file on server";
+
+/* An error message */
+"The server request timed out" = "The server request timed out";
+
+/* Plain text file format, the parameter is the file extension */
+"Plain Text (%@)" = "Plain Text (%@)";
+
+/* Markdown file format, the parameter is the file extension */
+"Markdown (%@)" = "Markdown (%@)";

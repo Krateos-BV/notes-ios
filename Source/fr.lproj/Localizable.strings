@@ -299,3 +299,45 @@
 
 /* Title of the second note kept after a conflict: original title, date and time */
 "%@ (conflict %@)" = "%@ (conflit %@)";
+
+/* Shown when there are no notes to display */
+"No Notes" = "Aucune note";
+
+/* Action to share a note */
+"Share" = "Partager";
+
+/* Action to mark a note as favorite */
+"Favorite" = "Ajouter aux favoris";
+
+/* Action to unmark a note as favorite */
+"Remove from Favorites" = "Retirer des favoris";
+
+/* Menu heading for note list sorting options */
+"Sorting" = "Tri";
+
+/* Sorting option grouping notes into their categories */
+"Group by category" = "Grouper par catégorie";
+
+/* Sorting option ordering notes by modification date */
+"Sort by most recent" = "Trier par les plus récentes";
+
+/* Direct editing failure followed by the underlying error */
+"Cannot open file for direct editing: %@" = "Impossible d'ouvrir le fichier pour la modification directe : %@";
+
+/* The title of an error message */
+"Error Getting Settings" = "Erreur lors de l'obtention des paramètres";
+
+/* The title of an error message */
+"Error Updating Settings" = "Erreur lors de la mise à jour des paramètres";
+
+/* An error message */
+"Unable to delete locked file on server" = "Impossible de supprimer un fichier verrouillé sur le serveur";
+
+/* An error message */
+"The server request timed out" = "La requête au serveur a expiré";
+
+/* Plain text file format, the parameter is the file extension */
+"Plain Text (%@)" = "Texte brut (%@)";
+
+/* Markdown file format, the parameter is the file extension */
+"Markdown (%@)" = "Markdown (%@)";
