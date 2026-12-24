@@ -103,7 +103,62 @@ final class NoteConflictTests {
         #expect(note.content == "typed in the browser")
         #expect(!note.updateNeeded)
         #expect(copy?.content == "typed on the phone")
+        // The copy's upload runs on its own; it must be over before the note is removed.
+        for _ in 0..<100 where copy?.addNeeded == true {
+            try await Task.sleep(for: .milliseconds(20))
+        }
+        #expect(copy?.addNeeded == false)
         #expect(StubNotesServer.requests.allSatisfy({ !$0.hasPrefix("PUT") || $0.hasSuffix("\"v1\"") }))
+    }
+
+    @Test("A note deleted elsewhere is added again once")
+    func deletedElsewhere() async throws {
+        let note = try storedNote("base", etag: "v1")
+        note.guid = nil
+        note.content = "edit"
+        defer { cleanUp([note]) }
+        StubNotesServer.replies = [(404, [:]), (200, json("edit", etag: "n1", id: id + 2))]
+
+        await push(note)
+
+        #expect(StubNotesServer.requests == ["PUT \(id) \"v1\"", "POST notes -"])
+        #expect(note.id == id + 2)
+        #expect(!note.updateNeeded)
+    }
+
+    @Test("An edit made while a deleted note is added again does not add it twice")
+    func editedWhileAddedAgain() async throws {
+        let note = try storedNote("base", etag: "v1")
+        note.content = "first"
+        defer { cleanUp([note]) }
+        StubNotesServer.replies = [(404, [:]), (200, json("second", etag: "n1", id: id + 2))]
+
+        await withCheckedContinuation { continuation in
+            let group = DispatchGroup()
+            for text in ["first", "second"] {
+                note.content = text
+                group.enter()
+                manager.update(note: note) { group.leave() }
+            }
+            group.notify(queue: .main) { continuation.resume() }
+        }
+
+        #expect(StubNotesServer.requests == ["PUT \(id) \"v1\"", "POST notes -"])
+        #expect(note.content == "second")
+    }
+
+    @Test("A failed re-add stays pending without trying again at once")
+    func failedReAdd() async throws {
+        let note = try storedNote("base", etag: "v1")
+        note.content = "edit"
+        defer { cleanUp([note]) }
+        StubNotesServer.replies = [(404, [:]), (500, [:])]
+
+        await push(note)
+
+        #expect(StubNotesServer.requests == ["PUT \(id) \"v1\"", "POST notes -"])
+        #expect(note.updateNeeded)
+        #expect(note.content == "edit")
     }
 
     @Test("A second edit waits for the first and builds on its ETag")
