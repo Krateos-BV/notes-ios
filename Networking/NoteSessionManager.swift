@@ -89,7 +89,7 @@ final class NoteRequestInterceptor: RequestInterceptor {
 ///
 /// The parts of a note the user can change, to detect edits made while a request is in flight.
 ///
-private struct EditableFields: Equatable {
+struct EditableFields: Equatable {
     let title: String
     let content: String
     let category: String
@@ -101,6 +101,34 @@ private struct EditableFields: Equatable {
         category = note.category
         favorite = note.favorite
     }
+}
+
+///
+/// What to do when the server refuses a change because the note was changed elsewhere (`412`).
+///
+enum UpdateConflict: Equatable {
+    /// Both sides already agree.
+    case adoptServer
+    /// Nothing of the server's text would be lost by sending the local change over the server's current version.
+    case sendAgain
+    /// Both texts differ: the server's stays on the note, the local one is saved as a second note.
+    case keepBoth
+
+    static func resolve(local: EditableFields, server: EditableFields, baseEtag: String, baseModified: TimeInterval, serverModified: TimeInterval) -> UpdateConflict {
+        if local == server {
+            return .adoptServer
+        }
+        // Notes synced by earlier versions of the app have no `ETag`. They are unchanged on the server if it is not newer.
+        if local.content == server.content || (baseEtag.isEmpty && serverModified <= baseModified) {
+            return .sendAgain
+        }
+        return .keepBoth
+    }
+}
+
+extension Notification.Name {
+    /// The object is the note which took the server's version, `userInfo["copy"]` the note holding the local one.
+    static let noteConflictCopied = Notification.Name("noteConflictCopied")
 }
 
 class NoteSessionManager {
@@ -120,6 +148,15 @@ class NoteSessionManager {
     static let shared = NoteSessionManager()
 
     private var notesBeingAdded = Set<String>()
+
+    /// An update asked for while another one of the same note was on its way.
+    private struct QueuedUpdate {
+        var updateModified = false
+        var completions: [SyncCompletionBlock] = []
+    }
+
+    /// Notes with an update on its way, by id. A second request would carry an outdated `ETag`.
+    private var updatesInFlight: [Int64: QueuedUpdate] = [:]
     
     private var session: Session
 
@@ -135,8 +172,7 @@ class NoteSessionManager {
         return NoteSessionManager.isConnectedToServer && !Store.shared.offlineMode
     }
     
-    init() {
-        let configuration = URLSessionConfiguration.af.default
+    init(configuration: URLSessionConfiguration = .af.default) {
         configuration.timeoutIntervalForResource = 30
         configuration.timeoutIntervalForRequest = 30
         configuration.waitsForConnectivity = true
@@ -370,7 +406,8 @@ class NoteSessionManager {
                                     if let serverIds = jsonArray.map( { $0["id"] }) as? [Int64] {
                                         let deletedOnServer = idsBeforeRequest.subtracting(Set(serverIds))
                                         if !deletedOnServer.isEmpty {
-                                            Note.delete(ids: Array(deletedOnServer))
+                                            // A note with an unsent edit stays: sending it adds it to the server again.
+                                        Note.delete(ids: Array(deletedOnServer.subtracting(Note.pendingIds())))
                                         }
                                     }
                                     let filteredDicts = jsonArray.filter({ $0.keys.count > 1 })
@@ -473,6 +510,7 @@ class NoteSessionManager {
                 case let .success(note):
                     newNote.id = note.id
                     newNote.addNeeded = false
+                    newNote.etag = note.etag
                     if EditableFields(newNote) == sent {
                         newNote.modified = note.modified
                         newNote.title = note.title
@@ -539,21 +577,49 @@ class NoteSessionManager {
         var incoming = note
         incoming.updateNeeded = true
         // Saved before sending, so the edit is not lost if the app is closed while the request is in flight.
-        Note.update(notes: [incoming])
-        if NoteSessionManager.isOnline {
-            updateOnServer(incoming, updateModified: updateModified) { [weak self] result in
-                switch result {
-                case .success( _):
-                    completion?()
-                case .failure(let error):
-                    Task { @MainActor in
-                        self?.showErrorMessage(message: error.message)
+        guard let stored = Note.update(note: incoming), NoteSessionManager.isOnline else {
+            completion?()
+            return
+        }
+
+        if stored.addNeeded {
+            // Not on the server yet, so there is nothing to update. An addition already on its way notices the change.
+            if let guid = stored.guid, notesBeingAdded.contains(guid) {
+                completion?()
+            } else {
+                add(note: stored) { _ in completion?() }
+            }
+            return
+        }
+
+        let id = stored.id
+        if updatesInFlight[id] != nil {
+            updatesInFlight[id]?.updateModified = updatesInFlight[id]?.updateModified == true || updateModified
+            if let completion {
+                updatesInFlight[id]?.completions.append(completion)
+            }
+            return
+        }
+
+        updatesInFlight[id] = QueuedUpdate()
+        updateOnServer(stored, updateModified: updateModified) { [weak self] result in
+            let queued = self?.updatesInFlight.removeValue(forKey: id)
+            let completions = [completion].compactMap({ $0 }) + (queued?.completions ?? [])
+
+            switch result {
+            case .success( _):
+                if let self, let queued, stored.managedObjectContext != nil, !stored.isDeleted, stored.updateNeeded {
+                    self.update(note: stored, updateModified: queued.updateModified) {
+                        completions.forEach({ $0() })
                     }
-                    completion?()
+                    return
+                }
+            case .failure(let error):
+                Task { @MainActor in
+                    self?.showErrorMessage(message: error.message)
                 }
             }
-        } else {
-            completion?()
+            completions.forEach({ $0() })
         }
     }
     
@@ -578,55 +644,102 @@ class NoteSessionManager {
         statusCode == 403 && readOnly
     }
 
-    fileprivate func updateOnServer(_ note: NoteProtocol, updateModified: Bool = true, handler: @escaping SyncHandler) {
+    fileprivate func updateOnServer(_ local: Note, updateModified: Bool, isRetry: Bool = false, handler: @escaping SyncHandler) {
         // Metadata-only changes (e.g. toggling favorite) keep the existing modification date so the note does
         // not jump to the top of a date-sorted list and the row is not re-sorted a second time after the sync.
-        let modified = updateModified ? Date().timeIntervalSince1970 : note.modified
-        let parameters: Parameters = ["title": note.title as Any,
-                                      "content": note.content as Any,
-                                      "category": note.category as Any,
+        let modified = updateModified ? Date().timeIntervalSince1970 : local.modified
+        let parameters: Parameters = ["title": local.title as Any,
+                                      "content": local.content as Any,
+                                      "category": local.category as Any,
                                       "modified": modified as Any,
-                                      "favorite": note.favorite]
-        let router = Router.updateNote(id: Int(note.id), paramters: parameters)
-        let sent = EditableFields(note)
-        let local = note
+                                      "favorite": local.favorite]
+        let router = Router.updateNote(id: Int(local.id), etag: local.etag, paramters: parameters)
+        let sent = EditableFields(local)
         session
             .request(router, interceptor: NoteRequestInterceptor())
             .validate(statusCode: 200..<300)
             .validate(contentType: [Router.applicationJson])
             .responseDecodable(of: NoteStruct.self) { response in
+                // Logged out or deleted while the request was on its way.
+                guard local.managedObjectContext != nil, !local.isDeleted else {
+                    handler(.success(nil))
+                    return
+                }
+
                 switch response.result {
                 case let .success(note):
                     if EditableFields(local) == sent {
-                        Note.update(notes: [note])
+                        var server = note
+                        server.guid = local.guid
+                        Note.update(notes: [server])
+                    } else {
+                        // Edited again in the meantime: the next update builds on what the server has now.
+                        local.etag = note.etag
+                        local.modified = note.modified
+                        Note.update(notes: [local])
                     }
                     handler(.success(nil))
                 case let .failure(error):
-                    Note.update(notes: [note])
+                    Note.update(notes: [local])
                     let message = NoteSessionManager.updateFailureMessage(statusCode: response.response?.statusCode,
                                                                           error: error.localizedDescription)
-                    if let urlResponse = response.response {
-                        switch urlResponse.statusCode {
-                        case 404, 405:
-                            if let guid = note.guid,
-                                let dbNote = Note.note(guid: guid) {
-                                self.add(note: dbNote, completion: nil)
-                            }
-                            handler(.success(nil))
-                        case 403 where NoteSessionManager.discardsRejectedChange(statusCode: 403, readOnly: local.readOnly):
-                            var rejected = local
-                            rejected.updateNeeded = false
-                            rejected.etag = ""
-                            Note.update(notes: [rejected])
+                    switch response.response?.statusCode {
+                    case 404?, 405?:
+                        self.add(note: local, completion: nil)
+                        handler(.success(nil))
+                    case 412?:
+                        guard let data = response.data,
+                              let server = try? JSONDecoder().decode(NoteStruct.self, from: data) else {
                             handler(.failure(NoteError(message: message)))
-                        default:
-                            handler(.failure(NoteError(message: message)))
+                            return
                         }
-                    } else {
+                        switch UpdateConflict.resolve(local: EditableFields(local), server: EditableFields(server),
+                                                      baseEtag: local.etag, baseModified: local.modified, serverModified: server.modified) {
+                        case .adoptServer:
+                            var server = server
+                            server.guid = local.guid
+                            Note.update(notes: [server])
+                            handler(.success(nil))
+                        case .sendAgain:
+                            // Changed yet again in between: stays pending for the next sync.
+                            guard !isRetry else {
+                                handler(.failure(NoteError(message: message)))
+                                return
+                            }
+                            local.etag = server.etag
+                            Note.update(notes: [local])
+                            self.updateOnServer(local, updateModified: updateModified, isRetry: true, handler: handler)
+                        case .keepBoth:
+                            let copy = Note.copy(of: local, content: local.content, replacingWith: server)
+                            self.announce(conflictCopy: copy, of: local)
+                            handler(.success(nil))
+                        }
+                    case 403? where NoteSessionManager.discardsRejectedChange(statusCode: 403, readOnly: local.readOnly):
+                        local.updateNeeded = false
+                        local.etag = ""
+                        Note.update(notes: [local])
+                        handler(.failure(NoteError(message: message)))
+                    default:
                         handler(.failure(NoteError(message: message)))
                     }
                 }
         }
+    }
+
+    ///
+    /// Upload the second note made for a conflict and tell the user and the editor about it.
+    ///
+    func announce(conflictCopy copy: Note?, of note: Note) {
+        guard let copy else { return }
+
+        NotificationCenter.default.post(name: .noteConflictCopied, object: note, userInfo: ["copy": copy])
+        let title = NSLocalizedString("Note Changed Elsewhere", comment: "The title of an error message")
+        let format = NSLocalizedString("Both versions are kept. Yours was saved as \"%@\".", comment: "An error message, the parameter is a note title")
+        let message = ErrorMessage(title: title, body: String(format: format, copy.title))
+        Task { @MainActor in
+            self.showErrorMessage(message: message)
+        }
+        add(note: copy, completion: nil)
     }
     
     func delete(note: NoteProtocol, completion: SyncCompletionBlock? = nil) {

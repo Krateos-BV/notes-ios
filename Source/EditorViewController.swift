@@ -1,8 +1,26 @@
 // SPDX-FileCopyrightText: 2019 Peter Hedlund
 // SPDX-License-Identifier: BSD-2-Clause
 
+import CoreData
 import UIKit
 import PKHUD
+
+///
+/// What the editor does with its text, given what it loaded and what is stored now.
+///
+enum EditorChange: Equatable {
+    case unchanged, reload, save, keepBoth
+
+    static func between(shown: String, loaded: String, stored: String) -> EditorChange {
+        if shown == stored {
+            return .unchanged
+        }
+        if shown == loaded {
+            return .reload
+        }
+        return stored == loaded ? .save : .keepBoth
+    }
+}
 
 class EditorViewController: UIViewController {
 
@@ -22,17 +40,20 @@ class EditorViewController: UIViewController {
 
     var note: Note? {
         didSet {
+            if isAdoptingCopy {
+                return
+            }
             if note != oldValue, let note = note {
                 HUD.show(.progress)
                 if note.addNeeded {
-                    noteView.text = note.content
+                    show(note.content)
                     noteView.undoManager?.removeAllActions()
                     noteView.scrollRangeToVisible(NSRange(location: 0, length: 0))
                     updateHeaderLabel()
                     HUD.hide()
                 } else {
                     NoteSessionManager.shared.get(note: note, completion: { [weak self] in
-                        self?.noteView.text = note.content
+                        self?.show(note.content)
                         self?.noteView.undoManager?.removeAllActions()
                         self?.noteView.scrollRangeToVisible(NSRange(location: 0, length: 0))
                         self?.updateHeaderLabel()
@@ -44,6 +65,25 @@ class EditorViewController: UIViewController {
     }
 
     var noteView = HeaderTextView(frame: .zero)
+
+    /// The text as last loaded or saved, to tell the user's typing from changes made elsewhere.
+    private var loadedText = ""
+    private var isAdoptingCopy = false
+
+    private func show(_ text: String) {
+        noteView.text = text
+        loadedText = text
+    }
+
+    /// Carry on in the copy holding the local version, keeping the text on screen.
+    private func adopt(_ copy: Note) {
+        isAdoptingCopy = true
+        note = copy
+        isAdoptingCopy = false
+        isNewNote = false
+        loadedText = copy.content
+        updateHeaderLabel()
+    }
 
     private var observers = [NSObjectProtocol]()
     private let throttler = Throttler(minimumDelay: 0.5)
@@ -94,7 +134,7 @@ class EditorViewController: UIViewController {
         navigationItem.leftItemsSupplementBackButton = true
 
         if let note = note {
-            noteView.text = note.content;
+            show(note.content)
             noteView.isEditable = true
             noteView.isSelectable = true
             activityButton.isEnabled = !noteView.text.isEmpty
@@ -115,6 +155,23 @@ class EditorViewController: UIViewController {
         navigationController?.toolbar.isTranslucent = true
         navigationController?.toolbar.clipsToBounds = true
         updatedByEditing = false
+        self.observers.append(NotificationCenter.default.addObserver(forName: .noteConflictCopied,
+                                                                     object: nil,
+                                                                     queue: nil,
+                                                                     using: { [weak self] notification in
+            guard let self, let original = notification.object as? Note, original === self.note,
+                  let copy = notification.userInfo?["copy"] as? Note else { return }
+            self.adopt(copy)
+        }))
+        self.observers.append(NotificationCenter.default.addObserver(forName: .NSManagedObjectContextObjectsDidChange,
+                                                                     object: NotesData.mainThreadContext,
+                                                                     queue: OperationQueue.main,
+                                                                     using: { [weak self] _ in
+            // A sync brought a newer version of a note which has not been typed in since it was loaded.
+            guard let self, let note = self.note, note.managedObjectContext != nil, !note.isDeleted,
+                  self.noteView.text == self.loadedText, note.content != self.loadedText else { return }
+            self.show(note.content)
+        }))
         self.observers.append(NotificationCenter.default.addObserver(forName: UIWindow.keyboardWillShowNotification,
                                                                      object: nil,
                                                                      queue: OperationQueue.main,
@@ -353,14 +410,25 @@ class EditorViewController: UIViewController {
 extension EditorViewController: UITextViewDelegate {
     
     fileprivate func updateNoteContent() {
-        if let note = self.note, let text = self.noteView.text, text != note.content {
+        guard let note = self.note, note.managedObjectContext != nil, !note.isDeleted, let text = self.noteView.text else { return }
+
+        switch EditorChange.between(shown: text, loaded: loadedText, stored: note.content) {
+        case .unchanged:
+            loadedText = text
+        case .reload:
+            show(note.content)
+        case .save:
             note.content = text
+            loadedText = text
             if isNewNote {
                 note.title = noteTitle(note)
             }
             NoteSessionManager.shared.update(note: note, completion: { [weak self] in
                 self?.updateHeaderLabel()
             })
+        case .keepBoth:
+            // Changed elsewhere while being typed in here.
+            NoteSessionManager.shared.announce(conflictCopy: Note.copy(of: note, content: text), of: note)
         }
     }
 

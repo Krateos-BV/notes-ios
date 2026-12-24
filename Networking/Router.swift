@@ -12,7 +12,7 @@ enum Router: URLRequestConvertible {
     case allNotes(exclude: String)
     case getNote(id: Int, exclude: String, etag: String)
     case createNote(parameters: Parameters)
-    case updateNote(id: Int, paramters: Parameters)
+    case updateNote(id: Int, etag: String, paramters: Parameters)
     case deleteNote(id: Int)
     case settings
     case updateSettings(notesPath: String, fileSuffix: String)
@@ -41,7 +41,7 @@ enum Router: URLRequestConvertible {
                 return "/notes/\(id)"
             case .createNote:
                 return "/notes"
-            case .updateNote(let id, _):
+            case .updateNote(let id, _, _):
                 return "/notes/\(id)"
             case .deleteNote(let id):
                 return "/notes/\(id)"
@@ -116,7 +116,10 @@ enum Router: URLRequestConvertible {
                 urlRequest = try URLEncoding.default.encode(urlRequest, with: parameters)
             case .createNote(let parameters):
                 urlRequest = try URLEncoding.default.encode(urlRequest, with: parameters)
-            case .updateNote(_, let parameters):
+            case .updateNote(_, let etag, let parameters):
+                // Refuse to overwrite a note changed elsewhere. Without a known `ETag` the empty value never
+                // matches, so the server answers with its current note to compare against.
+                urlRequest.headers.add(.ifMatch("\"\(etag)\""))
                 urlRequest = try URLEncoding.default.encode(urlRequest, with: parameters)
             case .updateSettings(let notesPath, let fileSuffix):
                 let parameters = ["notesPath": notesPath, "fileSuffix": fileSuffix] as [String : Any]
@@ -126,5 +129,11 @@ enum Router: URLRequestConvertible {
         }
 
         return urlRequest
+    }
+}
+
+extension HTTPHeader {
+    static func ifMatch(_ value: String) -> HTTPHeader {
+        HTTPHeader(name: "If-Match", value: value)
     }
 }
