@@ -23,7 +23,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
             return
         }
 
-        windowScene.title = "NextcloudNotes"
+        windowScene.title = NCBrandOptions.shared.brandName
 
         let contentView = ContentView()
             .environment(Store.shared)
