@@ -28,6 +28,7 @@ public class Note: NSManagedObject {
         if !addNeeded && !updateNeeded {
             // No local change: this is what the server has.
             syncedMetadata = NoteMetadata(title: title, category: category, favorite: favorite)
+            forgetSent()
         } else if syncedMetadata == nil {
             // Synced before these values were stored and now changed for the first time: the last saved ones.
             let saved = committedValues(forKeys: ["title", "category", "favorite", "addNeeded", "updateNeeded"])
@@ -66,6 +67,65 @@ public class Note: NSManagedObject {
         category = merged.category
         favorite = merged.favorite
         syncedMetadata = NoteMetadata(server)
+        forgetSent()
+    }
+
+    ///
+    /// Note the changes about to be sent: the server can apply them and the reply still get lost. Every title and
+    /// category sent stays noted until the server confirms one, as any of them can be what it applied (XEN-629).
+    /// A value equal to the synced one adds nothing, which is what taking a change back looks like (XEN-626).
+    ///
+    func rememberSent(_ metadata: NoteMetadata) {
+        guard let base = syncedMetadata else { return }
+        if metadata.title != base.title {
+            sentTitle = Self.adding(metadata.title, to: sentTitle)
+        }
+        if metadata.category != base.category {
+            sentCategory = Self.adding(metadata.category, to: sentCategory)
+        }
+        // Only two values, and one of them is the synced one.
+        if metadata.favorite != base.favorite {
+            sentFavorite = NSNumber(value: metadata.favorite)
+        }
+    }
+
+    ///
+    /// The base to merge with `server`. A value the server has because this device sent it was not changed elsewhere.
+    ///
+    func syncedMetadata(matching server: NoteProtocol) -> NoteMetadata? {
+        guard var base = syncedMetadata else { return nil }
+        if Self.values(in: sentTitle).contains(server.title) {
+            base.title = server.title
+        }
+        if Self.values(in: sentCategory).contains(server.category) {
+            base.category = server.category
+        }
+        if server.favorite == sentFavorite?.boolValue {
+            base.favorite = server.favorite
+        }
+        return base
+    }
+
+    /// Separates the values in `sentTitle` and `sentCategory`: a control character, which no file or folder name has.
+    private static let sentSeparator = "\u{1F}"
+
+    private static func values(in sent: String?) -> [String] {
+        sent?.components(separatedBy: sentSeparator) ?? []
+    }
+
+    private static func adding(_ value: String, to sent: String?) -> String {
+        var list = values(in: sent)
+        if !list.contains(value) {
+            list.append(value)
+        }
+        return list.joined(separator: sentSeparator)
+    }
+
+    private func forgetSent() {
+        // Only real changes, for the same reason as in the `syncedMetadata` setter.
+        if sentTitle != nil { sentTitle = nil }
+        if sentCategory != nil { sentCategory = nil }
+        if sentFavorite != nil { sentFavorite = nil }
     }
 
     @objc var sectionName: String {
