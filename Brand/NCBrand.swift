@@ -4,12 +4,15 @@
 
 import UIKit
 
-let userAgent: String = {
+/// The app name and version, as named in both user agents.
+let userAgentApplicationName: String = {
     let appVersion = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
     let appName = Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String
-    // Original Nextcloud useragent "Mozilla/5.0 (iOS) Nextcloud-iOS/\(appVersion)"
-    return "Mozilla/5.0 (iOS) \(appName ?? "")/\(appVersion ?? "")"
+    return "\(appName ?? "")/\(appVersion ?? "")"
 }()
+
+// Original Nextcloud useragent "Mozilla/5.0 (iOS) Nextcloud-iOS/\(appVersion)"
+let userAgent: String = "Mozilla/5.0 (iOS) \(userAgentApplicationName)"
 
 class NCBrandOptions: NSObject {
     static let shared: NCBrandOptions = {
@@ -28,6 +31,10 @@ class NCBrandOptions: NSObject {
     // so App Review cannot reach plans or pricing from the sign-in screen (Guideline 3.1.1, XEN-369).
     var loginAllowedHosts: Set<String> = ["portal.xeniacloud.eu", "auth.xeniacloud.eu"]
     var loginBlockedPathFragments: [String] = ["enrollment"]
+
+    // The pages of the portal which belong to signing in. When the login web view ends up on another one, such as the
+    // dashboard, the app password is never granted, so a new login flow is started (XEN-628).
+    var loginFlowPathPrefixes: [String] = ["/login", "/apps/user_oidc"]
 
     var privacyUrl: String = "https://xeniacloud.eu/privacy-statement-eu/"
     var sourceCodeUrl: String = "https://github.com/Krateos-BV/notes-ios"

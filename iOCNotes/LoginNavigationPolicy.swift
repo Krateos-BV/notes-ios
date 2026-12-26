@@ -22,6 +22,13 @@ extension NCBrandOptions {
     func loginAllows(_ url: URL) -> Bool {
         loginNavigationPolicy.allows(url)
     }
+
+    ///
+    /// Whether showing `url` is still part of the login flow opened at `loginURL`. Exists for unit tests, like ``loginAllows(_:)``.
+    ///
+    func loginFlowContains(_ url: URL, openedAt loginURL: URL) -> Bool {
+        LoginFlowPages(loginURL: loginURL, pathPrefixes: loginFlowPathPrefixes)?.contains(url) ?? true
+    }
 }
 
 #if DEBUG
