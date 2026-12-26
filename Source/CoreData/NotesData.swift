@@ -26,13 +26,19 @@ class NotesData {
         ]
     }
 
-    private static func makeManagedObjectModel() -> NSManagedObjectModel {
+    ///
+    /// - Parameters:
+    ///     - renamingFromCDNote: Whether the store to open still has the `CDNote` entity.
+    ///
+    private static func makeManagedObjectModel(renamingFromCDNote: Bool) -> NSManagedObjectModel {
         guard let modelURL = Bundle.main.url(forResource: "Notes", withExtension: "momd"),
               let model = NSManagedObjectModel(contentsOf: modelURL) else {
             fatalError("Unable to load Notes.momd")
         }
 
-        if let noteEntity = model.entitiesByName["Note"] {
+        // Only for those stores. Against a later store the identifiers match nothing, so the migration
+        // drops `Note` and creates it again, which fails with "table ZNOTE already exists" (XEN-656).
+        if renamingFromCDNote, let noteEntity = model.entitiesByName["Note"] {
             noteEntity.renamingIdentifier = MigrationMapping.v2EntityRenamingIdentifier
             for (newName, oldName) in MigrationMapping.v2AttributeRenames {
                 noteEntity.propertiesByName[newName]?.renamingIdentifier = oldName
@@ -43,12 +49,34 @@ class NotesData {
     }
 
     
-    static var mainThreadContext: NSManagedObjectContext = {
-        let persistentContainer = NSPersistentContainer(name: "Notes", managedObjectModel: makeManagedObjectModel())
+    ///
+    /// The container for the notes store, not yet loaded.
+    ///
+    /// - Parameters:
+    ///     - storeURL: Location of the store. `nil` for the default location.
+    ///
+    private static func hasCDNoteEntity(storeURL: URL) -> Bool {
+        // No store yet, or one that cannot be read. Loading it reports the latter.
+        let metadata = try? NSPersistentStoreCoordinator.metadataForPersistentStore(ofType: NSSQLiteStoreType, at: storeURL)
+        let hashes = metadata?[NSStoreModelVersionHashesKey] as? [String: Data]
+
+        return hashes?[MigrationMapping.v2EntityRenamingIdentifier] != nil
+    }
+
+    static func makePersistentContainer(storeURL: URL? = nil) -> NSPersistentContainer {
+        let url = storeURL ?? NSPersistentContainer.defaultDirectoryURL().appendingPathComponent("Notes.sqlite")
+        let model = makeManagedObjectModel(renamingFromCDNote: hasCDNoteEntity(storeURL: url))
+        let persistentContainer = NSPersistentContainer(name: "Notes", managedObjectModel: model)
         if let storeDescription = persistentContainer.persistentStoreDescriptions.first {
+            storeDescription.url = url
             storeDescription.setOption(true as NSNumber, forKey: NSMigratePersistentStoresAutomaticallyOption)
             storeDescription.setOption(true as NSNumber, forKey: NSInferMappingModelAutomaticallyOption)
         }
+        return persistentContainer
+    }
+
+    static var mainThreadContext: NSManagedObjectContext = {
+        let persistentContainer = makePersistentContainer()
         persistentContainer.loadPersistentStores(completionHandler: { store, error in
             print(store.url as Any)
             if let error = error as NSError? {
