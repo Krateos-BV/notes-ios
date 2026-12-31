@@ -29,4 +29,18 @@ struct LoginLocalizationTests {
 
         #expect(bundle.localizedString(forKey: key, value: "missing", table: nil) != "missing")
     }
+
+    ///
+    /// The package's key names Nextcloud, so every bundled language has to override it with a value which does not (XEN-693).
+    ///
+    @Test(arguments: ["en", "nl", "el", "de", "fr", "cs", "ko"])
+    func namesXeniaCloudUnderTheServerAddress(_ language: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+        let key = "The address of your Nextcloud web interface when you open it in your browser."
+        let message = bundle.localizedString(forKey: key, value: "missing", table: nil)
+
+        #expect(message != "missing")
+        #expect(!message.localizedCaseInsensitiveContains("nextcloud"))
+    }
 }

@@ -251,7 +251,7 @@
 "Scan QR Code" = "Skanna QR-kod";
 "Close" = "Stäng";
 "Server Address" = "Serveradress";
-"The address of your Nextcloud web interface when you open it in your browser." = "Adressen till Nextclouds webbgränssnitt när du öppnar det i webbläsaren.";
+"The address of your Nextcloud web interface when you open it in your browser." = "Adressen till XeniaClouds webbgränssnitt när du öppnar det i webbläsaren.";
 "The entered server address is invalid." = "Den angivna serveradressen är ogiltig.";
 "Accounts from our other apps were found on this device. Would you like to add one of these?" = "Konton från våra andra appar har hittats på den här enheten. Vill du lägga till ett av dem?";
 "Shared Accounts" = "Delade konton";
