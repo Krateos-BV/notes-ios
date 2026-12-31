@@ -251,7 +251,7 @@
 "Scan QR Code" = "Σάρωση QR Κωδικού";
 "Close" = "Κλείσιμο";
 "Server Address" = "Διεύθυνση Διακομιστή";
-"The address of your Nextcloud web interface when you open it in your browser." = "Η διεύθυνση της διεπαφής web του Nextcloud σας όταν την ανοίγετε στο πρόγραμμα περιήγησής σας.";
+"The address of your Nextcloud web interface when you open it in your browser." = "Η διεύθυνση της διεπαφής web του XeniaCloud σας όταν την ανοίγετε στο πρόγραμμα περιήγησής σας.";
 "The entered server address is invalid." = "Η εισαχθείσα διεύθυνση διακομιστή είναι άκυρη.";
 "Accounts from our other apps were found on this device. Would you like to add one of these?" = "Βρέθηκαν λογαριασμοί από τις άλλες εφαρμογές μας σε αυτήν τη συσκευή. Θέλετε να προσθέσετε έναν από αυτούς;";
 "Shared Accounts" = "Κοινόχρηστοι Λογαριασμοί";

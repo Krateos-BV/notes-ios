@@ -251,7 +251,7 @@
 "Scan QR Code" = "Kare kodu tara";
 "Close" = "Kapat";
 "Server Address" = "Sunucu adresi";
-"The address of your Nextcloud web interface when you open it in your browser." = "Nextcloud internet arayüzü için tarayıcınızda açacağınız adres.";
+"The address of your Nextcloud web interface when you open it in your browser." = "XeniaCloud internet arayüzü için tarayıcınızda açacağınız adres.";
 "The entered server address is invalid." = "Yazılan sunucu adresi geçersiz.";
 "Accounts from our other apps were found on this device. Would you like to add one of these?" = "Bu aygıtta diğer uygulamalarımızın hesapları bulundu. Bunlardan birini eklemek ister misiniz?";
 "Shared Accounts" = "Paylaşılmış hesaplar";

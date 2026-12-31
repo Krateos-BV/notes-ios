@@ -251,7 +251,7 @@
 "Scan QR Code" = "QR كودىنى سىكانىرلا";
 "Close" = "ياپ";
 "Server Address" = "مۇلازىمېتىر ئادرېسى";
-"The address of your Nextcloud web interface when you open it in your browser." = "سىز تور كۆرگۈچتە ئاچقاندىكى Nextcloud توربەتنىڭ ئادىرسى.";
+"The address of your Nextcloud web interface when you open it in your browser." = "سىز تور كۆرگۈچتە ئاچقاندىكى XeniaCloud توربەتنىڭ ئادىرسى.";
 "The entered server address is invalid." = "كىرگۈزگەن مۇلازىمېتىر ئادرېسى ئىناۋەتسىز";
 "Accounts from our other apps were found on this device. Would you like to add one of these?" = "بۇ ئۈسكۈنىدە باشقا ئەپلىرىمىزدىكى ھېساباتلار تېپىلدى. بۇلارنىڭ بىرىنى قوشماقچىمۇسىز؟";
 "Shared Accounts" = "ئورتاقلاشقان ھېسابات";
