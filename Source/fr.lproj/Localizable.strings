@@ -341,3 +341,6 @@
 
 /* Markdown file format, the parameter is the file extension */
 "Markdown (%@)" = "Markdown (%@)";
+
+/* Error message when a QR code or account names another server. The placeholder is a host name. */
+"This app can only sign in to %@." = "Cette application ne peut se connecter qu’à %@.";
