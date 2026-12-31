@@ -344,3 +344,12 @@
 
 /* Error message when a QR code or account names another server. The placeholder is a host name. */
 "This app can only sign in to %@." = "Diese App kann sich nur bei %@ anmelden.";
+
+/* Alert title shown when sign-in fails. */
+"Login Failed" = "Anmeldung fehlgeschlagen";
+
+/* Button and title for the accounts found in other apps on this device. */
+"Accounts from other Apps" = "Konten aus anderen Apps";
+
+/* Error message when sign-in does not finish. */
+"Sign-in could not be completed. Please try again." = "Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.";

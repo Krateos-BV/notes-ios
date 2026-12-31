@@ -344,3 +344,12 @@
 
 /* Error message when a QR code or account names another server. The placeholder is a host name. */
 "This app can only sign in to %@." = "Cette application ne peut se connecter qu’à %@.";
+
+/* Alert title shown when sign-in fails. */
+"Login Failed" = "Échec de la connexion";
+
+/* Button and title for the accounts found in other apps on this device. */
+"Accounts from other Apps" = "Comptes d’autres applications";
+
+/* Error message when sign-in does not finish. */
+"Sign-in could not be completed. Please try again." = "La connexion n’a pas pu aboutir. Veuillez réessayer.";
