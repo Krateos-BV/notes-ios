@@ -5,7 +5,7 @@ import Foundation
 import Testing
 
 ///
-/// NextcloudKitUI looks up its login messages in the app bundle, so the app has to carry the translations (XEN-654).
+/// NextcloudKitUI looks up its login messages in the app bundle, so the app has to carry the translations (XEN-654, XEN-687).
 ///
 @Suite("Login Localization Tests")
 struct LoginLocalizationTests {
@@ -17,5 +17,16 @@ struct LoginLocalizationTests {
 
         #expect(message != "missing")
         #expect(message.contains("%@"))
+    }
+
+    @Test(
+        arguments: ["en", "nl", "el", "de", "fr", "cs", "ko"],
+        ["Login Failed", "Accounts from other Apps", "Sign-in could not be completed. Please try again."]
+    )
+    func translatesTheSignInScreenMessage(_ language: String, _ key: String) throws {
+        let path = try #require(Bundle.main.path(forResource: language, ofType: "lproj"))
+        let bundle = try #require(Bundle(path: path))
+
+        #expect(bundle.localizedString(forKey: key, value: "missing", table: nil) != "missing")
     }
 }

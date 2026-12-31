@@ -344,3 +344,12 @@
 
 /* Error message when a QR code or account names another server. The placeholder is a host name. */
 "This app can only sign in to %@." = "Deze app kan alleen inloggen bij %@.";
+
+/* Alert title shown when sign-in fails. */
+"Login Failed" = "Inloggen mislukt";
+
+/* Button and title for the accounts found in other apps on this device. */
+"Accounts from other Apps" = "Accounts van andere apps";
+
+/* Error message when sign-in does not finish. */
+"Sign-in could not be completed. Please try again." = "Het inloggen kon niet worden voltooid. Probeer het opnieuw.";

@@ -344,3 +344,12 @@
 
 /* Error message when a QR code or account names another server. The placeholder is a host name. */
 "This app can only sign in to %@." = "이 앱은 %@에만 로그인할 수 있습니다.";
+
+/* Alert title shown when sign-in fails. */
+"Login Failed" = "로그인 실패";
+
+/* Button and title for the accounts found in other apps on this device. */
+"Accounts from other Apps" = "다른 앱의 계정";
+
+/* Error message when sign-in does not finish. */
+"Sign-in could not be completed. Please try again." = "로그인을 완료할 수 없습니다. 다시 시도해 주세요.";
