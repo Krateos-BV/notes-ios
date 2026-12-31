@@ -140,7 +140,8 @@ struct SettingsView: View {
                 } label: {
                     Text("Save")
                 }
-                .keyboardShortcut(.defaultAction)
+                // No .defaultAction shortcut: it fills the button with the near-black window tint
+                // while the label keeps the dark blue brand tint, which cannot be read (XEN-699).
             } message: {
                 Text("Enter a name for the folder where notes should be saved on the server")
             }
